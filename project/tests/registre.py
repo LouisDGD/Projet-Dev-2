@@ -115,3 +115,122 @@ class TestTrouverFiche(unittest.TestCase):
         f3 = creer_fiche(visiteur, datetime.datetime(2024, 6, 1))
         registre = RegistreFiches([f1, f2, f3])
         self.assertEqual(registre.trouver_fiche("Derick", "Maxime"), [f2, f3, f1])
+
+
+class TestTrouverParId(unittest.TestCase):
+
+    def creer_registre(self) -> tuple[RegistreFiches, Fiche, Fiche, Fiche]:
+        visiteur = creer_visiteur()
+        type_objet = TypeObjet("Grilleur", 1.5)
+        date = datetime.datetime(2026, 11, 14, 14, 30)
+        f20 = Fiche(20, visiteur, type_objet, "cassé", None, date)
+        f30 = Fiche(30, visiteur, type_objet, "cassé", None, date)
+        f40 = Fiche(40, visiteur, type_objet, "cassé", None, date)
+        return RegistreFiches([f20, f30, f40]), f20, f30, f40
+
+    def testRegistreVide(self) -> None:
+        self.assertIsNone(RegistreFiches().trouver_par_id(20))
+
+    def testIdTrouve(self) -> None:
+        registre, _, f30, _ = self.creer_registre()
+        self.assertEqual(registre.trouver_par_id(30), f30)
+
+    def testPremiereFiche(self) -> None:
+        registre, f20, _, _ = self.creer_registre()
+        self.assertEqual(registre.trouver_par_id(20), f20)
+
+    def testIdInexistant(self) -> None:
+        registre, _, _, _ = self.creer_registre()
+        self.assertIsNone(registre.trouver_par_id(99))
+
+    def testIdTexte(self) -> None:
+        registre, _, _, _ = self.creer_registre()
+        self.assertIsNone(registre.trouver_par_id("30"))
+
+    def testRegistreNonModifie(self) -> None:
+        registre, f20, f30, f40 = self.creer_registre()
+        registre.trouver_par_id(30)
+        self.assertEqual(registre.fiches_par_ordre_arrivee(), [f20, f30, f40])
+
+
+class TestTrouverVisiteur(unittest.TestCase):
+
+    def creer_registre(self) -> tuple[RegistreFiches, Visiteur, Visiteur]:
+        derick = creer_visiteur("Derick", "Maxime")
+        dubruille = creer_visiteur("Dubruille", "Xavier")
+        f1 = creer_fiche(derick)
+        f2 = creer_fiche(dubruille)
+        return RegistreFiches([f1, f2]), derick, dubruille
+
+    def testRegistreVide(self) -> None:
+        self.assertIsNone(RegistreFiches().trouver_visiteur("Derick", "Maxime"))
+
+    def testVisiteurTrouve(self) -> None:
+        registre, derick, _ = self.creer_registre()
+        self.assertEqual(registre.trouver_visiteur("Derick", "Maxime"), derick)
+
+    def testMinuscules(self) -> None:
+        registre, derick, _ = self.creer_registre()
+        self.assertEqual(registre.trouver_visiteur("derick", "MAXIME"), derick)
+
+    def testDeuxiemeVisiteur(self) -> None:
+        registre, _, dubruille = self.creer_registre()
+        self.assertEqual(registre.trouver_visiteur("Dubruille", "Xavier"), dubruille)
+
+    def testPrenomDifferent(self) -> None:
+        registre, _, _ = self.creer_registre()
+        self.assertIsNone(registre.trouver_visiteur("Derick", "Xavier"))
+
+    def testVisiteurInconnu(self) -> None:
+        registre, _, _ = self.creer_registre()
+        self.assertIsNone(registre.trouver_visiteur("Thiel", "Valentin"))
+
+    def testEspacesNonIgnores(self) -> None:
+        registre, _, _ = self.creer_registre()
+        self.assertIsNone(registre.trouver_visiteur(" Derick", "Maxime"))
+
+
+class TestRetireFileAttente(unittest.TestCase):
+
+    def creer_registre(self) -> tuple[RegistreFiches, Fiche, Fiche, Fiche]:
+        visiteur = creer_visiteur()
+        type_objet = TypeObjet("Grilleur", 1.5)
+        date = datetime.datetime(2026, 11, 14, 14, 30)
+        f20 = Fiche(20, visiteur, type_objet, "cassé", None, date)
+        f30 = Fiche(30, visiteur, type_objet, "cassé", None, date)
+        f40 = Fiche(40, visiteur, type_objet, "cassé", None, date)
+        return RegistreFiches([f20, f30, f40]), f20, f30, f40
+
+    def testFicheRetiree(self) -> None:
+        registre, f20, f30, f40 = self.creer_registre()
+        registre.retire_file_attente(f30)
+        self.assertEqual(registre.fiches_par_ordre_arrivee(), [f20, f40])
+
+    def testRetirePremiere(self) -> None:
+        registre, f20, f30, f40 = self.creer_registre()
+        registre.retire_file_attente(f20)
+        self.assertEqual(registre.fiches_par_ordre_arrivee(), [f30, f40])
+
+    def testDerniereFicheRetiree(self) -> None:
+        registre, f20, _, _ = self.creer_registre()
+        registre = RegistreFiches([f20])
+        registre.retire_file_attente(f20)
+        self.assertEqual(registre.fiches_par_ordre_arrivee(), [])
+
+    def testFicheAbsente(self) -> None:
+        registre, f20, f30, f40 = self.creer_registre()
+        absente = Fiche(99, creer_visiteur(), TypeObjet("Grilleur", 1.5), "cassé")
+        with self.assertRaises(ValueError):
+            registre.retire_file_attente(absente)
+        self.assertEqual(registre.fiches_par_ordre_arrivee(), [f20, f30, f40])
+
+    def testRegistreVide(self) -> None:
+        registre, f20, _, _ = self.creer_registre()
+        with self.assertRaises(ValueError):
+            RegistreFiches().retire_file_attente(f20)
+
+    def testMemeIdAutreObjet(self) -> None:
+        registre, f20, _, f40 = self.creer_registre()
+        copie = Fiche(30, creer_visiteur(), TypeObjet("Grilleur", 1.5), "autre panne")
+        registre.retire_file_attente(copie)
+        self.assertEqual(registre.fiches_par_ordre_arrivee(), [f20, f40])
