@@ -111,14 +111,18 @@ def main():
                 reparateur = tui_simple.demander_reparateur(registre)
                 if reparateur is None:
                     continue
-                fiche = tui_simple.choisir_fiche(registre, "Entrez l'ID de la fiche que vous voulez prendre en charge.")
-                try:
-                    fiche.prendre_en_charge(reparateur)
-                    demarrage.sauver_fiche(fiche)
-                    tui_simple.afficher_prise_en_charge(fiche)
-                except ValueError as erreur:
-                    tui_simple.afficher_erreur(erreur)
-        
+                while True:
+                    fiche = tui_simple.choisir_fiche(registre, "Entrez l'ID de la fiche que vous voulez prendre en charge.\nEntrez 0 pour revenir au menu.")
+                    if fiche is None:
+                        break
+                    try:
+                        fiche.prendre_en_charge(reparateur)
+                        demarrage.sauver_fiche(fiche)
+                        tui_simple.afficher_prise_en_charge(fiche)
+                        break
+                    except ValueError as erreur:
+                        tui_simple.afficher_erreur(erreur)
+                                
             case "3": #F-03
                 print("Voici la liste des fiches disponibles : \n")
                 choix_fiche = tui_simple.choisir_fiche_reparateur(registre, "Entrez l'ID de la fiche que vous voulez compléter\n >> ")

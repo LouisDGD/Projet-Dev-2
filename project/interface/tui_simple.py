@@ -100,18 +100,24 @@ def afficher_tableau_listes_reparateur(fiches: list[Fiche]) -> None:
         afficher_infos_fiche_reparateur(f)
     print("\n")
 
-def choisir_fiche_reparateur(registre: RegistreFiches, message: str) -> Fiche:
-    afficher_tableau_listes_reparateur(registre.fiches_par_ordre_arrivee())
+def choisir_fiche_reparateur(registre: RegistreFiches, message: str) -> Fiche | None:
+    fiches_non_terminees = []
+    for f in registre.fiches_par_ordre_arrivee():
+        if f.etat != Etat.TERMINE:
+            fiches_non_terminees.append(f)
+    afficher_tableau_listes_reparateur(fiches_non_terminees)
     while True:
         choix = demander_texte(message)
+        if choix == "0":
+            return None
         try:
             fiche = registre.trouver_par_id(int(choix))
         except ValueError:
             fiche = None
-        if fiche:
+        if fiche and fiche.etat != Etat.TERMINE:
             return fiche
-        print("Cette fiche n'existe pas. Veuillez réessayer.")
-
+        print("Cette fiche n'existe pas ou est déjà terminée. Veuillez réessayer.")
+        
 def afficher_tableau_listes(fiches: list[Fiche]) -> None:
     """affiche un tableau affichant les listes une à une"""
     print("\n")
@@ -157,6 +163,7 @@ def get_infos_reparateur(reparateur: Reparateur) -> str:
 
 #TODO
 def choisir_fonctionnalites() -> str:
+    afficher_separateur()
     CHOIX_AUTORISES = ("0", "1", "2", "3", "4", "5", "6")
     print("\nVoici la liste des fonctionnalités qui sont disponibles")
     while True:
@@ -171,10 +178,12 @@ def lancer() -> None:
     print("Bienvenue dans")
     print("REPAIR CAFÉ MANAGER : La Clé à Molette à Forest")
 
-def choisir_fiche(registre: RegistreFiches, message: str) -> Fiche:
+def choisir_fiche(registre: RegistreFiches, message: str) -> Fiche | None:
     afficher_tableau_listes(registre.fiches_par_ordre_arrivee())
     while True:
         choix = demander_texte(message)
+        if choix == "0":
+            return None
         try:
             fiche = registre.trouver_par_id(int(choix))
         except ValueError:
@@ -212,12 +221,14 @@ def demander_reparateur(registre: RegistreFiches) -> Reparateur | None:
     return reparateur
 
 def afficher_prise_en_charge(fiche: Fiche) -> None:
+    afficher_separateur()
     """Confirme la prise en charge et affiche la fiche."""
     print("\nVous avez bien été assigné à cette fiche.\n")
     afficher_infos_fiche(fiche)
 
 def afficher_erreur(erreur: Exception) -> None:
     """Affiche le message d'une erreur."""
+    afficher_separateur()
     print(f"\n{erreur}\n")
 
 def choisir_visiteur(visiteurs: list[Visiteur]) -> Visiteur | None:
@@ -244,13 +255,15 @@ def choisir_type_objet(types_objet: list[TypeObjet]) -> TypeObjet:
     """
     while True:
         print("Types d'objet disponibles :")
+        num = 1
         for t in types_objet:
-            print(f"{t.categorie}")
-        choix = demander_texte("Quel est le type de l'objet ? Entrez un des types affichés.")
-        for t in types_objet:
-            if t.categorie == choix:
-                print("Le type de l'objet a été ajouté.\n")
-                return t
+            print(f"[{num}] - {t.categorie}")
+            num += 1
+        choix = demander_texte("Quel est le type de l'objet ? Entrez le numéro d'un des types affichés.")
+        if choix.isdigit() and 1 <= int(choix) <= len(types_objet):
+            type_choisi = types_objet[int(choix) - 1]
+            print("Le type de l'objet a été ajouté.\n")
+            return type_choisi
         print("Ce type n'existe pas. Veuillez réessayer.\n")
 
 def demander_panne() -> str:
@@ -276,6 +289,7 @@ def demander_marque() -> str | None:
         print("La marque a été ajoutée.\n")
         return marque or None
 def afficher_fiche_ajoutee(fiche: Fiche) -> None:
+    afficher_separateur()
     """Message de confirmation d'ajou d'une fiche a la liste"""
     print(f"Ajout de la fiche n°{fiche.id}. Merci de votre coopération.\n")
     afficher_infos_fiche(fiche)
@@ -300,6 +314,10 @@ def choisir_sauvegarde(sauvegardes: list[str]) -> str | None:
                 return nom
             return None
         print("Ce numéro ne correspond à aucune sauvegarde.")
+
+def afficher_separateur() -> str:
+    print("=" * LONGUEUR_FENETRE)
+
 
 
 if __name__ == "__main__":
