@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 
 class RegistreFiches:
 
-    def __init__(self, fiches_existantes: list[Fiche] = None):
+    def __init__(self, fiches_existantes: list[Fiche] | None = None):
         self.__file_attente = fiches_existantes if fiches_existantes else []
 
     def ajout_file_attente(self, fiche: Fiche) -> None:

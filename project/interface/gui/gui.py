@@ -1,12 +1,12 @@
 import tkinter as tk
 import tkinter.font as font
 from tkinter import ttk, messagebox, simpledialog
-
 from domaine.enums import Resultat
 from domaine.visiteur import Visiteur
+from interface.gui.formulaire_objet import FormulaireObjet
 
 
-POLICE = "Roboto"
+POLICE = "Segoe UI"
 TAILLE_POLICE = 16
 TITRE = "Repair Café Manager - La Clé à Molette"
 TAILLE_ECRAN = "1366x768"
@@ -15,35 +15,63 @@ TITRES_COLONNES = ("N°", "Heure", "Visiteur", "Objet", "Statut", "Réparateur")
 
 class Application:
     def __init__(self, registre, types_objet, reparateurs) -> None:
-        super().__init__()
         self.registre = registre
         self.types_objet = types_objet
         self.reparateurs = reparateurs
         self.app = tk.Tk()
-        default_font = font.nametofont("TkDefaultFont")
-        default_font.configure(family=POLICE, size=TAILLE_POLICE)
         self.app.title(TITRE)
         self.app.geometry(TAILLE_ECRAN)
+        self.police()
+        self.page_initale()
+        self.app.mainloop()
+    
+    def police(self):
+        police = font.nametofont("TkDefaultFont")
+        police.configure(family=POLICE, size=TAILLE_POLICE)
+        style = ttk.Style(self.app)
+        style.configure("Treeview", rowheight=30)
+        style.configure("Treeview.Heading", font=(POLICE, TAILLE_POLICE, "bold"))
 
+    def page_initale(self):
         self.tableau = ttk.Treeview(self.app, columns=NOMS_COLONNES, show="headings")
         for colonne, titre in zip(NOMS_COLONNES, TITRES_COLONNES):
-            self.tableau.heading(colonne, text=titre)
+            self.tableau.heading(colonne, text=titre, anchor="center")
             self.tableau.column(colonne, width=130, anchor="center")
-        self.tableau.pack(fill="both", expand=True, padx=20, pady=15)
-
-        zone_boutons = ttk.Frame(self.app)
-        zone_boutons.pack(pady=(0, 10))
-        for texte, action in (("Nouvel objet", self.enregistrer_objet), ("Prendre en charge", self.prendre_en_charge), ("Compléter la fiche", self.completer_fiche), 
-                              ("Historique", self.afficher_historique_toutes_les_fiches), ("Rechercher une fiche", self.rechercher_fiche_visiteur), ("Restaurer une sauvegarde", self.restaurer_une_sauvegarde)):
-            ttk.Button(zone_boutons, text=texte, command=action).pack(side="left", padx=8)
-        self.app.mainloop()
+        self.tableau.pack(fill="both", expand=True, padx=20, pady=5)
+        self.zone_erreur = ttk.Frame(self.app)
+        self.zone_erreur.pack(fill="x", padx=20, pady=5)
+        self.zone_boutons = ttk.Frame(self.app)
+        self.zone_boutons.pack(pady=(0, 10))
+        self.creer_boutons_init()       
+        self.message = ttk.Label(self.zone_erreur, anchor="w", text="")
+        self.message.pack(fill="x")
+        self.rafraichir_tab()
+    
+    def creer_boutons_init(self) -> None:
+        boutons = {
+                "Nouvel objet": self.enregistrer_objet,
+                "Prendre en charge": self.prendre_en_charge,
+                "Compléter la fiche": self.completer_fiche,
+                "Historique" : self.afficher_historique_toutes_les_fiches,
+                "Rechercher une fiche" : self.rechercher_fiche_visiteur,
+                "Restaurer une sauvegarde" : self.restaurer_une_sauvegarde
+                }
+        for texte, methode in boutons.items():
+            ttk.Button(self.zone_boutons, text=texte, command=methode).pack(side="left", padx=10)
         
-
     def rafraichir_tab(self):
-        pass
+        self.tableau.delete(*self.tableau.get_children())
+        fiches = self.registre.fiches_par_ordre_arrivee()
+        for f in fiches:
+            self.tableau.insert("", "end", str(f.id), values=(
+                f.id, f"{f.date_arrivee:%d/%m/%y à %H:%M}",
+                f.visiteur.identite,
+                f.type_objet.categorie, f.etat.value, f.reparateur.identite if f.reparateur else "Pas attribué"))
+        return fiches[-1].id
 
     def enregistrer_objet(self) -> None:
-        pass
+        FormulaireObjet(self.app, self.registre, self.types_objet)
+        self.rafraichir_tab()
 
     def prendre_en_charge(self) -> None:
         pass
@@ -60,6 +88,7 @@ class Application:
     def restaurer_une_sauvegarde(self) -> None:
         pass
 
+    
 if __name__ == "__main__":
     from domaine.enums import Resultat
     from domaine.registre import RegistreFiches

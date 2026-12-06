@@ -24,7 +24,7 @@ class Fiche:
                 raise TypeError("La marque doit être un texte")
             marque = marque.strip()
             if not marque:
-                raise ValueError("La marque de la panne est obligatoire.")
+                raise ValueError("La marque de la panne est vide.")
         if date_arrivee is not None and not isinstance(date_arrivee, datetime):
             raise TypeError("La date d'arrivée n'est pas une date")
         if reparateur is not None and not isinstance(reparateur, Reparateur):

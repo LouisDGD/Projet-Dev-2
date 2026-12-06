@@ -1,0 +1,80 @@
+import tkinter as tk
+from tkinter import ttk
+from domaine.enums import Resultat
+from domaine.visiteur import Visiteur
+from domaine.fiche import Fiche
+from datetime import datetime
+from domaine.type_objet import TypeObjet
+
+
+class FormulaireObjet():
+    def __init__(self, parent, registre, types_objet) -> None:
+        self.__padx = 20
+        self.__registre = registre
+        self.__types_objet = types_objet
+        self.fiche = None
+        self.creer_fenetre(parent)
+        self.creer_formulaire()
+        self.activer_clavier()
+        self.__form.grab_set()
+        self.__form.wait_window()      # toujours en dernier : le code attend ici la fermeture
+
+    def creer_fenetre(self, parent) -> None:
+        self.__form = tk.Toplevel(parent)
+        self.__form.title("Enregistrer un objet")
+        self.__form.geometry("1000x600")
+        self.__form.configure(padx=16, pady=16)
+        self.__form.transient(parent)
+        self.__zone_form = ttk.Frame(self.__form)
+        self.__zone_form.pack()
+
+    def creer_formulaire(self) -> None:
+        self.__nom = self.creer_champ("Nom")
+        self.__prenom = self.creer_champ("Prénom")
+        self.__est_accord = tk.BooleanVar(value=False)
+        self.__accord = ttk.Checkbutton(
+            self.__zone_form,
+            text="Est-ce que le client veut partager ses informations personnelles ?",
+            variable=self.__est_accord)
+        self.__accord.pack(padx=self.__padx)
+        self.__tel = self.creer_champ("Numéro de téléphone")
+        self.__email = self.creer_champ("Email")
+        self.__type = self.creer_liste("Type de l'objet", [t.categorie for t in self.__types_objet])
+        self.__panne = self.creer_champ("Panne")
+        self.__marque = self.creer_champ("Marque (facultatif)")
+        self.__erreur = tk.Label(self.__zone_form, foreground="#b00020", justify="left")
+        self.__erreur.pack(padx=self.__padx)
+        ttk.Button(self.__form, text="Enregistrer", command=self.enregistrer).pack(padx=self.__padx)
+
+    def activer_clavier(self) -> None:
+        self.__form.bind("<Escape>", lambda e: self.__form.destroy())
+        self.__form.bind("<Return>", lambda event: self.enregistrer())
+
+    def enregistrer(self):
+        try:
+            #TODO besoin d'un fonction dans le domaine qui ramene un id de visiteur + gerer type objet + gerer visiteur
+            type_objet = TypeObjet("Grille-pain", 1.5)
+            visiteur = Visiteur(1, self.__nom.get(), self.__prenom.get(), self.__tel.get(), self.__email.get(), self.__est_accord.get(), datetime.now())
+            fiche = Fiche(5, visiteur, type_objet, self.__panne.get(), self.__marque.get() if self.__marque else None, datetime.now())
+            self.__registre.ajout_file_attente(fiche)
+        except ValueError as e:
+            self.__erreur.config(text=str(e))
+            return
+        except TypeError as e:
+            self.__erreur.config(text=str(e))
+            return
+        self.fiche = fiche
+        self.__form.destroy()
+            
+    def creer_liste(self, libelle: str, valeurs: list[str]) -> ttk.Combobox:
+        ttk.Label(self.__zone_form, text=libelle).pack(anchor="w", padx=self.__padx)
+        liste = ttk.Combobox(self.__zone_form, width=35, state="readonly", values=valeurs)
+        liste.pack(padx=self.__padx)
+        return liste
+
+    def creer_champ(self, libelle: str) -> ttk.Entry:
+        ttk.Label(self.__zone_form, text=libelle).pack(anchor="w", padx=self.__padx, pady=(10, 0))
+        champ = ttk.Entry(self.__zone_form, width=40)
+        champ.pack(padx=self.__padx)
+        return champ
+    
