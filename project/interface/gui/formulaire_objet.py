@@ -5,21 +5,23 @@ from domaine.visiteur import Visiteur
 from domaine.fiche import Fiche
 from datetime import datetime
 from domaine.type_objet import TypeObjet
+from domaine.registre import RegistreFiches
+from domaine.reparateur import Reparateur
 
 
 class FormulaireObjet():
-    def __init__(self, parent, registre, types_objet) -> None:
+    def __init__(self, parent: tk.Tk, registre: RegistreFiches, types_objet: list[TypeObjet], id: int) -> None:
         self.__padx = 20
         self.__registre = registre
         self.__types_objet = types_objet
-        self.fiche = None
+        self.__id = id
         self.creer_fenetre(parent)
         self.creer_formulaire()
         self.activer_clavier()
         self.__form.grab_set()
-        self.__form.wait_window()      # toujours en dernier : le code attend ici la fermeture
+        self.__form.wait_window()      # toujours en dernier : le code attend ici la fermeture : ne pas enlever !
 
-    def creer_fenetre(self, parent) -> None:
+    def creer_fenetre(self, parent: tk.Tk) -> None:
         self.__form = tk.Toplevel(parent)
         self.__form.title("Enregistrer un objet")
         self.__form.geometry("1000x600")
@@ -55,7 +57,7 @@ class FormulaireObjet():
             #TODO besoin d'un fonction dans le domaine qui ramene un id de visiteur + gerer type objet + gerer visiteur
             type_objet = TypeObjet("Grille-pain", 1.5)
             visiteur = Visiteur(1, self.__nom.get(), self.__prenom.get(), self.__tel.get(), self.__email.get(), self.__est_accord.get(), datetime.now())
-            fiche = Fiche(5, visiteur, type_objet, self.__panne.get(), self.__marque.get() if self.__marque else None, datetime.now())
+            fiche = Fiche(self.__id, visiteur, type_objet, self.__panne.get(), self.__marque.get() if self.__marque.get() else None, datetime.now())
             self.__registre.ajout_file_attente(fiche)
         except ValueError as e:
             self.__erreur.config(text=str(e))

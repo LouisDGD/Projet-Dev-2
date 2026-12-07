@@ -4,6 +4,9 @@ from tkinter import ttk, messagebox, simpledialog
 from domaine.enums import Resultat
 from domaine.visiteur import Visiteur
 from interface.gui.formulaire_objet import FormulaireObjet
+from domaine.registre import RegistreFiches
+from domaine.type_objet import TypeObjet
+from domaine.reparateur import Reparateur
 
 
 POLICE = "Segoe UI"
@@ -14,10 +17,11 @@ NOMS_COLONNES = ("id", "heure", "visiteur", "objet", "statut", "reparateur")
 TITRES_COLONNES = ("N°", "Heure", "Visiteur", "Objet", "Statut", "Réparateur")
 
 class Application:
-    def __init__(self, registre, types_objet, reparateurs) -> None:
+    def __init__(self, registre: RegistreFiches, types_objet: list[TypeObjet], reparateurs: list[Reparateur], id_depart: int) -> None:
         self.registre = registre
         self.types_objet = types_objet
         self.reparateurs = reparateurs
+        self.id = id_depart
         self.app = tk.Tk()
         self.app.title(TITRE)
         self.app.geometry(TAILLE_ECRAN)
@@ -25,14 +29,14 @@ class Application:
         self.page_initale()
         self.app.mainloop()
     
-    def police(self):
+    def police(self) -> None:
         police = font.nametofont("TkDefaultFont")
         police.configure(family=POLICE, size=TAILLE_POLICE)
         style = ttk.Style(self.app)
         style.configure("Treeview", rowheight=30)
         style.configure("Treeview.Heading", font=(POLICE, TAILLE_POLICE, "bold"))
 
-    def page_initale(self):
+    def page_initale(self) -> None:
         self.tableau = ttk.Treeview(self.app, columns=NOMS_COLONNES, show="headings")
         for colonne, titre in zip(NOMS_COLONNES, TITRES_COLONNES):
             self.tableau.heading(colonne, text=titre, anchor="center")
@@ -42,7 +46,7 @@ class Application:
         self.zone_erreur.pack(fill="x", padx=20, pady=5)
         self.zone_boutons = ttk.Frame(self.app)
         self.zone_boutons.pack(pady=(0, 10))
-        self.creer_boutons_init()       
+        self.creer_boutons_init()
         self.message = ttk.Label(self.zone_erreur, anchor="w", text="")
         self.message.pack(fill="x")
         self.rafraichir_tab()
@@ -59,7 +63,7 @@ class Application:
         for texte, methode in boutons.items():
             ttk.Button(self.zone_boutons, text=texte, command=methode).pack(side="left", padx=10)
         
-    def rafraichir_tab(self):
+    def rafraichir_tab(self) -> None:
         self.tableau.delete(*self.tableau.get_children())
         fiches = self.registre.fiches_par_ordre_arrivee()
         for f in fiches:
@@ -67,10 +71,9 @@ class Application:
                 f.id, f"{f.date_arrivee:%d/%m/%y à %H:%M}",
                 f.visiteur.identite,
                 f.type_objet.categorie, f.etat.value, f.reparateur.identite if f.reparateur else "Pas attribué"))
-        return fiches[-1].id
 
     def enregistrer_objet(self) -> None:
-        FormulaireObjet(self.app, self.registre, self.types_objet)
+        FormulaireObjet(self.app, self.registre, self.types_objet, self.id)
         self.rafraichir_tab()
 
     def prendre_en_charge(self) -> None:
@@ -125,4 +128,4 @@ if __name__ == "__main__":
         return registre, types_objet, reparateurs
 
     registre, types_objet, reparateurs = preparer()
-    Application(registre, types_objet, reparateurs)
+    Application(registre, types_objet, reparateurs, 4)
