@@ -99,9 +99,12 @@ class Fiche:
         Ne renvoie rien.
         Exceptions :
              ValueError si le diagnostic est vide ou composé uniquement d'espaces
+             ValueError si la fiche n'a pas de réparateur assigné
              TypeError si le diagnostic n'est pas un str
         Dans ces cas, diagnostic n'est pas changé
         """
+        if not self.reparateur:
+                raise ValueError("Aucun réparateur assigné à cette fiche")
         if not isinstance(diagnostic, str):
             raise TypeError("Veuillez entrer du texte.")
         diagnostic = diagnostic.strip()
@@ -121,9 +124,12 @@ class Fiche:
         Ne renvoie rien.
         Exceptions :
              TypeError si le resultat n'est pas un membre de Resultat
+             ValueError si la fiche n'a pas de réparateur assigné
              ValueError si le resultat est deja Resultat.REPARE
         Dans ces cas, resultat et état ne sont pas changés
         """
+        if not self.reparateur:
+            raise ValueError("Aucun réparateur assigné à cette fiche")
         if not isinstance(resultat, Resultat):
             raise TypeError("Pas le type Resultat")
         if self.__resultat == Resultat.REPARE:

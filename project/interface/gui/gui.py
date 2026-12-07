@@ -4,6 +4,7 @@ from tkinter import ttk, messagebox, simpledialog
 from domaine.enums import Resultat
 from domaine.visiteur import Visiteur
 from interface.gui.formulaire_objet import FormulaireObjet
+from interface.gui.completer_fiche import FormulaireCompleterFiche
 from domaine.registre import RegistreFiches
 from domaine.type_objet import TypeObjet
 from domaine.reparateur import Reparateur
@@ -66,7 +67,7 @@ class Application:
         boutons = {
                 "Nouvel objet": self.enregistrer_objet,
                 "Prendre en charge": self.prendre_en_charge,
-                "Compléter la fiche": self.completer_fiche,
+                "Compléter une fiche": self.completer_fiche,
                 "Historique" : self.afficher_historique_toutes_les_fiches,
                 "Rechercher une fiche" : self.rechercher_fiche_visiteur,
                 "Restaurer une sauvegarde" : self.restaurer_une_sauvegarde
@@ -79,8 +80,7 @@ class Application:
         fiches = self.registre.fiches_par_ordre_arrivee()
         for f in fiches:
             self.tableau.insert("", "end", str(f.id), values=(
-                f.id, f"{f.date_arrivee:%d/%m/%y à %H:%M}",
-                f.visiteur.identite,
+                f.id, f"{f.date_arrivee:%d/%m/%y à %H:%M}", f.visiteur.identite,
                 f.type_objet.categorie, f.etat.value, f.reparateur.identite if f.reparateur else "Pas attribué"))
 
     def enregistrer_objet(self) -> None:
@@ -97,7 +97,8 @@ class Application:
         self.rafraichir_tab()
 
     def completer_fiche(self) -> None:
-        pass
+        FormulaireCompleterFiche(self.app, self.registre)
+        self.rafraichir_tab()
 
     def afficher_historique_toutes_les_fiches(self) -> None:
         pass

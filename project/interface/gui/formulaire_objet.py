@@ -25,7 +25,6 @@ class FormulaireObjet():
     def creer_fenetre(self, parent: tk.Tk) -> None:
         self.__form = tk.Toplevel(parent)
         self.__form.title("Enregistrer un objet")
-        self.__form.geometry("1000x600")
         self.__form.configure(padx=16, pady=16)
         self.__form.transient(parent)
         self.__zone_form = ttk.Frame(self.__form)
@@ -84,4 +83,10 @@ class FormulaireObjet():
     @property
     def fiche(self) -> Fiche | None:
         return self.__fiche
-    
+
+    def __creer_champ(self, nom_champ: str) -> None:
+        ttk.Label(self.__fenetre, text=nom_champ).grid(row=self.__ligne, column=0, padx=10, pady=5)
+        champ = ttk.Entry(self.__fenetre)
+        champ.grid(row=self.__ligne, column=1, padx=10, pady=5)
+        self.__champs.append(champ)
+        self.__ligne += 1
