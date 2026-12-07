@@ -1,15 +1,14 @@
 import tkinter as tk
 from tkinter import ttk
 from domaine.registre import RegistreFiches
-from domaine.fiche import Fiche
 
 COLONNES = ("id", "date", "objet", "statut", "resultat")
 TITRES = ("N°", "Date", "Objet", "Statut", "Résultat")
 
 
 class RechercherFiche:
-    def __init__(self, parent: tk.Tk, liste_fiches: list[Fiche]) -> None:
-        self.__liste_fiches = liste_fiches
+    def __init__(self, parent: tk.Tk, registre: RegistreFiches) -> None:
+        self.__registre = registre
 
         self.__fenetre = tk.Toplevel(parent)
         self.__fenetre.title("Recherche d'une fiche")
@@ -45,7 +44,7 @@ class RechercherFiche:
             self.__message.config(text="Remplissez le nom et le prénom.")
             return
 
-        trouvees = RegistreFiches(list(self.__liste_fiches)).trouver_fiche(nom, prenom)
+        trouvees = self.__registre.trouver_fiche(nom, prenom)
         if self.__a_suivre.get():
             trouvees = RegistreFiches(trouvees).rappel_a_suivre()
 
