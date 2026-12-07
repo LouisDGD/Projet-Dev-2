@@ -15,11 +15,12 @@ class FormulaireObjet():
         self.__registre = registre
         self.__types_objet = types_objet
         self.__id = id
+        self.__fiche = None
         self.creer_fenetre(parent)
         self.creer_formulaire()
         self.activer_clavier()
         self.__form.grab_set()
-        self.__form.wait_window()      # toujours en dernier : le code attend ici la fermeture : ne pas enlever !
+        self.__form.wait_window()   # toujours en dernier : le code attend ici la fermeture : ne pas enlever !
 
     def creer_fenetre(self, parent: tk.Tk) -> None:
         self.__form = tk.Toplevel(parent)
@@ -52,7 +53,7 @@ class FormulaireObjet():
         self.__form.bind("<Escape>", lambda e: self.__form.destroy())
         self.__form.bind("<Return>", lambda event: self.enregistrer())
 
-    def enregistrer(self):
+    def enregistrer(self) -> Fiche | None:
         try:
             #TODO besoin d'un fonction dans le domaine qui ramene un id de visiteur + gerer type objet + gerer visiteur
             type_objet = TypeObjet("Grille-pain", 1.5)
@@ -65,8 +66,8 @@ class FormulaireObjet():
         except TypeError as e:
             self.__erreur.config(text=str(e))
             return
-        self.fiche = fiche
         self.__form.destroy()
+        self.__fiche = fiche
             
     def creer_liste(self, libelle: str, valeurs: list[str]) -> ttk.Combobox:
         ttk.Label(self.__zone_form, text=libelle).pack(anchor="w", padx=self.__padx)
@@ -79,4 +80,8 @@ class FormulaireObjet():
         champ = ttk.Entry(self.__zone_form, width=40)
         champ.pack(padx=self.__padx)
         return champ
+    
+    @property
+    def fiche(self) -> Fiche | None:
+        return self.__fiche
     

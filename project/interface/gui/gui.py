@@ -11,7 +11,7 @@ from interface.gui.prendre_en_charge import FormulairePriseEnCharge
 
 
 POLICE = "Segoe UI"
-TAILLE_POLICE = 16
+TAILLE_POLICE = 14
 TITRE = "Repair Café Manager - La Clé à Molette"
 TAILLE_ECRAN = "1366x768"
 NOMS_COLONNES = ("id", "heure", "visiteur", "objet", "statut", "reparateur")
@@ -31,18 +31,24 @@ class Application:
         self.app.mainloop()
     
     def police(self) -> None:
-        police = font.nametofont("TkDefaultFont")
-        police.configure(family=POLICE, size=TAILLE_POLICE)
+        font.nametofont("TkDefaultFont").configure(family=POLICE, size=TAILLE_POLICE)
+        font.nametofont("TkTextFont").configure(family=POLICE, size=TAILLE_POLICE)
         style = ttk.Style(self.app)
         style.configure("Treeview", rowheight=30)
         style.configure("Treeview.Heading", font=(POLICE, TAILLE_POLICE, "bold"))
 
     def page_initale(self) -> None:
-        self.tableau = ttk.Treeview(self.app, columns=NOMS_COLONNES, show="headings")
+        cadre_tableau = ttk.Frame(self.app)
+        cadre_tableau.pack(fill="both", expand=True, padx=20, pady=5)
+        self.tableau = ttk.Treeview(cadre_tableau, columns=NOMS_COLONNES, show="headings")
         for colonne, titre in zip(NOMS_COLONNES, TITRES_COLONNES):
             self.tableau.heading(colonne, text=titre, anchor="center")
             self.tableau.column(colonne, width=130, anchor="center")
-        self.tableau.pack(fill="both", expand=True, padx=20, pady=5)
+        self.barre = ttk.Scrollbar(cadre_tableau, orient="vertical", command=self.tableau.yview)
+        self.tableau.configure(yscrollcommand=self.barre.set)
+        self.tableau.pack(side="left", fill="both", expand=True)
+        self.barre.pack(side="right", fill="y")
+        self.zone_erreur = ttk.Frame(self.app)
         self.zone_erreur = ttk.Frame(self.app)
         self.zone_erreur.pack(fill="x", padx=20, pady=5)
         self.zone_boutons = ttk.Frame(self.app)
@@ -74,9 +80,14 @@ class Application:
                 f.type_objet.categorie, f.etat.value, f.reparateur.identite if f.reparateur else "Pas attribué"))
 
     def enregistrer_objet(self) -> None:
-        FormulaireObjet(self.app, self.registre, self.types_objet, self.id)
-        self.rafraichir_tab()
-
+        form = FormulaireObjet(self.app, self.registre, self.types_objet, self.id)
+        if form.fiche:
+            self.rafraichir_tab()
+            self.message.config(text=f"La fiche numéro {form.fiche.id} a été créée.")
+            self.tableau.see(str(form.fiche.id))
+            self.tableau.selection_set(str(form.fiche.id))
+            self.id += 1
+            
     def prendre_en_charge(self) -> None:
         FormulairePriseEnCharge(self.app, self.registre, self.tableau.selection())
         self.rafraichir_tab()
