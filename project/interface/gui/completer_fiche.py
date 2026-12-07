@@ -102,5 +102,5 @@ class FormulaireCompleterFiche:
         for f in fiches:
             if f.etat != Etat.TERMINE:
                 self.__tableau.insert("", "end", str(f.id), values=(f.id, f"{f.date_arrivee:%d/%m/%y à %H:%M}", f.visiteur.identite,
-                        f.type_objet.categorie, f.description_panne, f.diagnostic, f.etat.value,
+                        f.type_objet.categorie, f.description_panne, f.diagnostic if f.diagnostic else "-", f.etat.value,
                         f.reparateur.identite if f.reparateur else "-"))

@@ -22,11 +22,11 @@ NOMS_COLONNES = ("id", "heure", "visiteur", "objet", "statut", "reparateur")
 TITRES_COLONNES = ("N°", "Heure", "Visiteur", "Objet", "Statut", "Réparateur")
 
 class Application:
-    def __init__(self, registre: RegistreFiches, types_objet: list[TypeObjet], reparateurs: list[Reparateur], id_depart: int, sauvegarde: Sauvegarde) -> None:
+    def __init__(self, registre: RegistreFiches, types_objet: list[TypeObjet], reparateurs: list[Reparateur], id_depart: int) -> None:
         self.registre = registre
         self.types_objet = types_objet
         self.reparateurs = reparateurs
-        self.sauvegarde = sauvegarde
+        self.sauvegarde = registre.historique
         self.id = id_depart
         self.app = tk.Tk()
         self.app.title(TITRE)
@@ -104,7 +104,7 @@ class Application:
         pass
 
     def rechercher_fiche_visiteur(self) -> None:
-        RechercherFiche(self.app, self.sauvegarde.get_fiches_sauvegarde_actuelle())
+        RechercherFiche(self.app, self.sauvegarde)
         
     def restaurer_une_sauvegarde(self) -> None:
         etat = RestaurationSauvegarde(self.app, self.sauvegarde).etat
@@ -155,4 +155,4 @@ if __name__ == "__main__":
     sauvegarde = Sauvegarde()
     sauvegarde.chargement()
     registre, types_objet, reparateurs = preparer()
-    Application(registre, types_objet, reparateurs, 4, sauvegarde)
+    Application(registre, types_objet, reparateurs, 4)

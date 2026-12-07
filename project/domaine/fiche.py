@@ -125,11 +125,14 @@ class Fiche:
         Exceptions :
              TypeError si le resultat n'est pas un membre de Resultat
              ValueError si la fiche n'a pas de réparateur assigné
+             ValueError si la fiche n'a pas de diagnostic
              ValueError si le resultat est deja Resultat.REPARE
         Dans ces cas, resultat et état ne sont pas changés
         """
         if not self.reparateur:
             raise ValueError("Aucun réparateur assigné à cette fiche")
+        if not self.diagnostic:
+            raise ValueError("La fiche n'a pas de diagnostic")
         if not isinstance(resultat, Resultat):
             raise TypeError("Pas le type Resultat")
         if self.__resultat == Resultat.REPARE:

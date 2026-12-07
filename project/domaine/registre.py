@@ -5,9 +5,14 @@ from datetime import datetime, timedelta
 
 class RegistreFiches:
 
-    def __init__(self, fiches_existantes: list[Fiche] | None = None):
-        self.__file_attente = fiches_existantes if fiches_existantes else []
-
+    def __init__(self, fiches_existantes_filtrees: list[Fiche] | None = None, fiches_totales: list[Fiche] | None = None):
+        self.__file_attente = fiches_existantes_filtrees if fiches_existantes_filtrees else []
+        self.__historique = fiches_totales if fiches_totales else []
+    
+    @property
+    def historique(self) -> list[Fiche]:
+        return self.__historique
+    
     def ajout_file_attente(self, fiche: Fiche) -> None:
         """Ajoute l'élement a la file d'attente
                 PRE : aucune.
@@ -79,7 +84,8 @@ class RegistreFiches:
         nom = nom_visiteur.strip().title()
         prenom = prenom_visiteur.strip().title()
         fiches_trouvees = []
-        for fiche in self.__file_attente:
+        print(self.__historique)
+        for fiche in self.__historique:
             if fiche.visiteur.nom_visiteur == nom:
                 if fiche.visiteur.prenom_visiteur == prenom:
                     fiches_trouvees.append(fiche)
