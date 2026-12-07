@@ -8,6 +8,8 @@ from domaine.registre import RegistreFiches
 from domaine.type_objet import TypeObjet
 from domaine.reparateur import Reparateur
 from interface.gui.prendre_en_charge import FormulairePriseEnCharge
+from interface.gui.restauration_sauvegarde import RestaurationSauvegarde
+from data.sauvegarde import Sauvegarde
 
 
 POLICE = "Segoe UI"
@@ -18,10 +20,11 @@ NOMS_COLONNES = ("id", "heure", "visiteur", "objet", "statut", "reparateur")
 TITRES_COLONNES = ("N°", "Heure", "Visiteur", "Objet", "Statut", "Réparateur")
 
 class Application:
-    def __init__(self, registre: RegistreFiches, types_objet: list[TypeObjet], reparateurs: list[Reparateur], id_depart: int) -> None:
+    def __init__(self, registre: RegistreFiches, types_objet: list[TypeObjet], reparateurs: list[Reparateur], id_depart: int, sauvegarde: Sauvegarde) -> None:
         self.registre = registre
         self.types_objet = types_objet
         self.reparateurs = reparateurs
+        self.sauvegarde = sauvegarde
         self.id = id_depart
         self.app = tk.Tk()
         self.app.title(TITRE)
@@ -102,7 +105,14 @@ class Application:
         pass
 
     def restaurer_une_sauvegarde(self) -> None:
-        pass
+        etat = RestaurationSauvegarde(self.app, self.sauvegarde).etat
+        if etat is None:
+            return
+        id_max_fiche, _, fiches = etat
+        self.registre = RegistreFiches(fiches)
+        self.id = id_max_fiche + 1
+        self.rafraichir_tab()
+        self.message.config(text="La sauvegarde a été restaurée.")
 
     
 if __name__ == "__main__":
@@ -140,5 +150,7 @@ if __name__ == "__main__":
         fiches[2].modifier_resultat(Resultat.REPARE)
         return registre, types_objet, reparateurs
 
+    sauvegarde = Sauvegarde()
+    sauvegarde.chargement()
     registre, types_objet, reparateurs = preparer()
-    Application(registre, types_objet, reparateurs, 4)
+    Application(registre, types_objet, reparateurs, 4, sauvegarde)

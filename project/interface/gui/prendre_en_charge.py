@@ -22,13 +22,10 @@ class FormulairePriseEnCharge:
         ttk.Button(self.__fenetre, text="Valider", command=self.__valider).grid(
             row=3, column=0, columnspan=2, pady=10)
         self.__fenetre.grab_set()
-        self.__fenetre.wait_window()
+        self.__fenetre.wait_window()      
 
     def __valider(self) -> None:
-        infos = [c.get().strip() for c in self.__champs]
-        if not all(infos):
-            messagebox.showwarning("Prise en charge", "Tous les champs sont obligatoires.", parent=self.__fenetre)
-            return
+        infos = [c.get() for c in self.__champs]
         try:
             self.__fiche.prendre_en_charge(Reparateur(*infos))
         except ValueError as erreur:

@@ -265,7 +265,7 @@ class Sauvegarde:
         if self.__erreur:
             return 0, 0, []
 
-        for sauvegarde in self._lister_sauvegardes():
+        for sauvegarde in self.lister_sauvegardes():
             dossier = os.path.join(self.__dossier_racine, sauvegarde)
             chemin = os.path.join(dossier, "fiches.json")
             try:
@@ -339,7 +339,7 @@ class Sauvegarde:
         """
         if not isinstance(nom, str):
             raise TypeError("Le nom de la sauvegarde doit être un str")
-        if nom not in self._lister_sauvegardes():
+        if nom not in self.lister_sauvegardes():
             raise ValueError("Cette sauvegarde n'existe pas")
         if nom == self.__date_sauvegarde.strftime(self.__format_date):
             raise ValueError("C'est déjà la sauvegarde du jour")
