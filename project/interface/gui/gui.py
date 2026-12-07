@@ -22,11 +22,11 @@ NOMS_COLONNES = ("id", "heure", "visiteur", "objet", "statut", "reparateur")
 TITRES_COLONNES = ("N°", "Heure", "Visiteur", "Objet", "Statut", "Réparateur")
 
 class Application:
-    def __init__(self, registre: RegistreFiches, types_objet: list[TypeObjet], reparateurs: list[Reparateur], id_depart: int) -> None:
+    def __init__(self, registre: RegistreFiches, types_objet: list[TypeObjet], reparateurs: list[Reparateur], id_depart: int, sauvegarde: Sauvegarde) -> None:
         self.registre = registre
         self.types_objet = types_objet
         self.reparateurs = reparateurs
-        self.sauvegarde = registre.historique
+        self.sauvegarde = sauvegarde
         self.id = id_depart
         self.app = tk.Tk()
         self.app.title(TITRE)
@@ -86,6 +86,7 @@ class Application:
     def enregistrer_objet(self) -> None:
         form = FormulaireObjet(self.app, self.registre, self.types_objet, self.id)
         if form.fiche:
+            self.sauvegarde.sauver_fiche(form.fiche)
             self.rafraichir_tab()
             self.message.config(text=f"La fiche numéro {form.fiche.id} a été créée.")
             self.tableau.see(str(form.fiche.id))
@@ -104,14 +105,14 @@ class Application:
         pass
 
     def rechercher_fiche_visiteur(self) -> None:
-        RechercherFiche(self.app, self.sauvegarde)
+        RechercherFiche(self.app, self.registre)
         
     def restaurer_une_sauvegarde(self) -> None:
         etat = RestaurationSauvegarde(self.app, self.sauvegarde).etat
         if etat is None:
             return
         id_max_fiche, _, fiches = etat
-        self.registre = RegistreFiches(fiches)
+        self.registre = RegistreFiches(fiches, self.sauvegarde.get_fiches_sauvegarde_actuelle())
         self.id = id_max_fiche + 1
         self.rafraichir_tab()
         self.message.config(text="La sauvegarde a été restaurée.")
@@ -155,4 +156,4 @@ if __name__ == "__main__":
     sauvegarde = Sauvegarde()
     sauvegarde.chargement()
     registre, types_objet, reparateurs = preparer()
-    Application(registre, types_objet, reparateurs, 4)
+    Application(registre, types_objet, reparateurs, 4, sauvegarde)

@@ -14,11 +14,12 @@ class RegistreFiches:
         return self.__historique
     
     def ajout_file_attente(self, fiche: Fiche) -> None:
-        """Ajoute l'élement a la file d'attente
+        """Ajoute l'élement a la file d'attente et à l'historique
                 PRE : aucune.
-                POST : L'élément est ajouté a la file d'attente file_attente[].
+                POST : L'élément est ajouté a file_attente[] et à historique[].
         """
         self.__file_attente.append(fiche)
+        self.__historique.append(fiche)
         
         return None
 
@@ -84,7 +85,6 @@ class RegistreFiches:
         nom = nom_visiteur.strip().title()
         prenom = prenom_visiteur.strip().title()
         fiches_trouvees = []
-        print(self.__historique)
         for fiche in self.__historique:
             if fiche.visiteur.nom_visiteur == nom:
                 if fiche.visiteur.prenom_visiteur == prenom:

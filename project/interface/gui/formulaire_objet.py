@@ -54,8 +54,17 @@ class FormulaireObjet():
 
     def enregistrer(self) -> Fiche | None:
         try:
-            #TODO besoin d'un fonction dans le domaine qui ramene un id de visiteur + gerer type objet + gerer visiteur
-            type_objet = TypeObjet("Grille-pain", 1.5)
+            #TODO besoin d'un fonction dans le domaine qui ramene un id de visiteur + gerer visiteur
+            categorie_choisie = self.__type.get()
+            type_objet = None
+            for type_disponible in self.__types_objet:
+                if type_disponible.categorie == categorie_choisie:
+                    type_objet = type_disponible
+                    break
+
+            if type_objet is None:
+                self.__erreur.config(text="Choisissez un type d'objet.")
+                return
             visiteur = Visiteur(1, self.__nom.get(), self.__prenom.get(), self.__tel.get(), self.__email.get(), self.__est_accord.get(), datetime.now())
             fiche = Fiche(self.__id, visiteur, type_objet, self.__panne.get(), self.__marque.get() if self.__marque.get() else None, datetime.now())
             self.__registre.ajout_file_attente(fiche)

@@ -74,7 +74,7 @@ def main():
     while True:
         choix_interface = tui_simple.demander_texte("Voulez vous lancer le TUI ou le GUI ?\n Entrez GUI ou TUI")
         if choix_interface == "GUI":
-            gui.Application(registre, liste_type_objet, [], id_max_fiche)
+            gui.Application(registre, liste_type_objet, [], id_max_fiche, demarrage)
             break
         elif choix_interface == "TUI":
             tui_simple.lancer()
@@ -159,12 +159,12 @@ def main():
                         tui_simple.demander_une_fiche(liste_toutes_fiches)
 
                     case "6": #Restaurer une sauvegarde
-                        nom = tui_simple.choisir_sauvegarde(demarrage._lister_sauvegardes())
+                        nom = tui_simple.choisir_sauvegarde(demarrage.lister_sauvegardes())
                         if nom is None:
                             continue
                         try:
                             etat = demarrage.restauration(nom)
-                            registre = RegistreFiches(etat[2])
+                            registre = RegistreFiches(etat[2], demarrage.get_fiches_sauvegarde_actuelle())
                             id_max_fiche = etat[0] + 1
                             id_max_visiteur = etat[1] + 1
                             print(f"\nLa sauvegarde du {nom} a été restaurée.\n")
