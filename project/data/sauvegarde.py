@@ -125,11 +125,11 @@ class Sauvegarde:
                      diagnostic
                      )
 
-    def _lister_sauvegardes(self) -> list[str]:
+    def lister_sauvegardes(self) -> list[str]:
         try:
             noms = os.listdir(self.__dossier_racine)
         except OSError:
-            return []
+            raise OSError("Le dossier n'existe pas")
         sauvegardes = []
         for nom in noms:
             if os.path.isfile(os.path.join(self.__dossier_racine, nom, "fiches.json")):

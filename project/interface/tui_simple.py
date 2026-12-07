@@ -230,6 +230,7 @@ def afficher_erreur(erreur: Exception) -> None:
     """Affiche le message d'une erreur."""
     afficher_separateur()
     print(f"\n{erreur}\n")
+    afficher_separateur()
 
 def choisir_visiteur(visiteurs: list[Visiteur]) -> Visiteur | None:
     """Affiche les visiteurs et demande d'en choisir un par son id.
