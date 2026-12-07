@@ -7,6 +7,7 @@ from interface.gui.formulaire_objet import FormulaireObjet
 from domaine.registre import RegistreFiches
 from domaine.type_objet import TypeObjet
 from domaine.reparateur import Reparateur
+from interface.gui.prendre_en_charge import FormulairePriseEnCharge
 
 
 POLICE = "Segoe UI"
@@ -77,7 +78,8 @@ class Application:
         self.rafraichir_tab()
 
     def prendre_en_charge(self) -> None:
-        pass
+        FormulairePriseEnCharge(self.app, self.registre, self.tableau.selection())
+        self.rafraichir_tab()
 
     def completer_fiche(self) -> None:
         pass
