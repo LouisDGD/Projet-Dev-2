@@ -10,6 +10,7 @@ from domaine.reparateur import Reparateur
 from interface.gui.prendre_en_charge import FormulairePriseEnCharge
 from interface.gui.restauration_sauvegarde import RestaurationSauvegarde
 from data.sauvegarde import Sauvegarde
+from interface.gui.rechercher_fiche import RechercherFiche
 
 
 POLICE = "Segoe UI"
@@ -102,8 +103,8 @@ class Application:
         pass
 
     def rechercher_fiche_visiteur(self) -> None:
-        pass
-
+        RechercherFiche(self.app, self.sauvegarde.get_fiches_sauvegarde_actuelle())
+        
     def restaurer_une_sauvegarde(self) -> None:
         etat = RestaurationSauvegarde(self.app, self.sauvegarde).etat
         if etat is None:
