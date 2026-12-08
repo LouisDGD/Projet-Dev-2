@@ -2,13 +2,15 @@ import tkinter as tk
 from tkinter import ttk, messagebox
 from domaine.registre import RegistreFiches
 from domaine.reparateur import Reparateur
+from data.sauvegarde import Sauvegarde
 
 class FormulairePriseEnCharge:
-    def __init__(self, parent: tk.Tk, registre: RegistreFiches, selection: tuple) -> None:
+    def __init__(self, parent: tk.Tk, registre: RegistreFiches, selection: tuple, sauvegarde: Sauvegarde) -> None:
         if not selection:
             messagebox.showwarning("Prise en charge", "Sélectionnez d'abord une fiche.", parent=parent)
             return
         self.__fiche = registre.trouver_par_id(int(selection[0]))
+        self.__sauvegarde = sauvegarde
 
         self.__fenetre = tk.Toplevel(parent)
         self.__fenetre.title("Prise en charge")
@@ -22,7 +24,7 @@ class FormulairePriseEnCharge:
         ttk.Button(self.__fenetre, text="Valider", command=self.__valider).grid(
             row=3, column=0, columnspan=2, pady=10)
         self.__fenetre.grab_set()
-        self.__fenetre.wait_window()      
+        self.__fenetre.wait_window()
 
     def __valider(self) -> None:
         infos = [c.get() for c in self.__champs]
@@ -31,4 +33,5 @@ class FormulairePriseEnCharge:
         except ValueError as erreur:
             messagebox.showerror("Prise en charge", str(erreur), parent=self.__fenetre)
             return
+        self.__sauvegarde.sauver_fiche(self.__fiche)
         self.__fenetre.destroy()

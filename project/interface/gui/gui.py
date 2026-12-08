@@ -94,11 +94,11 @@ class Application:
             self.id += 1
             
     def prendre_en_charge(self) -> None:
-        FormulairePriseEnCharge(self.app, self.registre, self.tableau.selection())
+        FormulairePriseEnCharge(self.app, self.registre, self.tableau.selection(), self.sauvegarde)
         self.rafraichir_tab()
 
     def completer_fiche(self) -> None:
-        FormulaireCompleterFiche(self.app, self.registre)
+        FormulaireCompleterFiche(self.app, self.registre, self.sauvegarde)
         self.rafraichir_tab()
 
     def afficher_historique_toutes_les_fiches(self) -> None:

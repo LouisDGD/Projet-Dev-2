@@ -3,6 +3,7 @@ from tkinter import ttk, messagebox
 from domaine.registre import RegistreFiches
 from domaine.enums import Etat, Resultat
 from domaine.fiche import Fiche
+from data.sauvegarde import Sauvegarde
 
 NOM = "Compléter une fiche"
 NOMS_COLONNES = ("id", "heure", "visiteur", "objet", "panne", "diagnostic", "etat", "reparateur")
@@ -11,8 +12,9 @@ TEXTE_RESULTAT_VIDE = "Ne rien changer"
 CHOIX_RESULTATS = [TEXTE_RESULTAT_VIDE, *(resultat.value for resultat in Resultat)]
 
 class FormulaireCompleterFiche:
-    def __init__(self, parent: tk.Tk, registre: RegistreFiches) -> None:
+    def __init__(self, parent: tk.Tk, registre: RegistreFiches, sauvegarde: Sauvegarde) -> None:
         self.__registre = registre
+        self.__sauvegarde = sauvegarde
         self.__fiche_selectionnee = None
         self.__fenetre = tk.Toplevel(parent)
         self.__fenetre.title(NOM)
@@ -81,6 +83,8 @@ class FormulaireCompleterFiche:
         except (ValueError, TypeError) as erreur:
             messagebox.showerror(NOM, str(erreur), parent=self.__fenetre)
             return
+        #ajout a la sauvegarde    
+        self.__sauvegarde.sauver_fiche(self.__fiche_selectionnee)
         fiche_id = str(self.__fiche_selectionnee.id)
         self.__remplir_tab()
         #remets la ligne du tableau en surbrillance si elle existe encore sinon vide les champs
