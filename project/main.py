@@ -56,17 +56,15 @@ def main():
     registre = RegistreFiches(etat_initial[2], demarrage.get_fiches_sauvegarde_actuelle())
     liste_reparateur = []
     liste_visiteur = []
-    liste_type_objet = [ # TODO : remplacer par le tableau de Mme Moreau (Q-09)
-        TypeObjet("Grille-pain", 1.5),
-        TypeObjet("Aspirateur", 6.0),
-        TypeObjet("Lampe", 2.0),
-        TypeObjet("Micro-ondes", 12.0),
-        TypeObjet("Téléviseur", 10.0),
-        TypeObjet("Ordinateur", 2.5),
-        TypeObjet("Ecran d'ordinateur", 0.5),
-        TypeObjet("Ninja Creamy", 4.0),
-        TypeObjet("Autre", 1.0),
-    ]
+    liste_type_objet = [ # TODO : trouver si on la met en persistance et comment on les inclus. On devrait pouvoir en ajouter et en enlever dcp...
+        #Source repair café
+        TypeObjet("vélo", 15.1),#Repris tel quel
+        TypeObjet("meuble", 7.3),#Repris tel quel
+        TypeObjet("petit électroménager", 4.3), #Electricals 3.0 kg + Mechanicals 5.6 kg
+        TypeObjet("électronique et informatique", 1.8), #Repris tel quel
+        TypeObjet("textile", 0.7),#Repris tel quel
+        TypeObjet("objets divers", 1.8), #Autres 2.4 kg
+        ]
     liste_fiche = []
     #id_max_fiche = initialister(liste_reparateur, liste_visiteur, liste_type_objet, liste_fiche, id_max_fiche)
     #for fiche in liste_fiche:
