@@ -4,4 +4,7 @@ venv/
 fiche-client-exemple.json
 history.json
 .DS_Store
-project/data/sauvegardes/2026-12-07/fiches.json
+/project/dist
+/project/build
+project/main.spec
+project/data/sauvegardes/
