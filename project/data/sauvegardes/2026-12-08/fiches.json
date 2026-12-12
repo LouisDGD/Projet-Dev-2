@@ -11,7 +11,7 @@
       "derniere_visite": "2026-11-07T09:42:00"
     },
     "type_objet": {
-      "categorie": "petit électroménager",
+      "categorie": "grille-pain",
       "poids_moyen": 1.5
     },
     "description_panne": "Ne chauffe plus",
@@ -38,7 +38,7 @@
       "derniere_visite": "2026-11-07T10:05:00"
     },
     "type_objet": {
-      "categorie": "objets divers",
+      "categorie": "lampe",
       "poids_moyen": 2.0
     },
     "description_panne": "Ne s'allume plus",
@@ -65,7 +65,7 @@
       "derniere_visite": "2026-11-07T10:30:00"
     },
     "type_objet": {
-      "categorie": "petit électroménager",
+      "categorie": "Aspirateur",
       "poids_moyen": 5.0
     },
     "description_panne": "Aspire très faiblement",
@@ -119,7 +119,7 @@
       "derniere_visite": "2026-11-21T09:20:00"
     },
     "type_objet": {
-      "categorie": "électronique et informatique",
+      "categorie": "Radio",
       "poids_moyen": 1.2
     },
     "description_panne": "Grésille sur toutes les stations",
@@ -146,7 +146,7 @@
       "derniere_visite": "2026-11-21T09:45:00"
     },
     "type_objet": {
-      "categorie": "Petit électroménager",
+      "categorie": "Bouilloire",
       "poids_moyen": 1.0
     },
     "description_panne": "Ne s'arrête plus",
@@ -173,7 +173,7 @@
       "derniere_visite": "2026-11-21T10:10:00"
     },
     "type_objet": {
-      "categorie": "Textile",
+      "categorie": "pantalon",
       "poids_moyen": 0.5
     },
     "description_panne": "Fermeture éclair cassée",
@@ -200,7 +200,7 @@
       "derniere_visite": "2026-11-21T10:40:00"
     },
     "type_objet": {
-      "categorie": "électronique et informatique",
+      "categorie": "ordinateur portable",
       "poids_moyen": 2.2
     },
     "description_panne": "Ne démarre plus, voyant orange",
@@ -221,21 +221,21 @@
       "id": 9,
       "nom_visiteur": "Claes",
       "prenom_visiteur": "Marc",
-      "num_tel": "0466554433",
+      "num_tel": null,
       "email": null,
       "accord": false,
       "derniere_visite": "2026-11-21T11:05:00"
     },
     "type_objet": {
-      "categorie": "Meuble",
+      "categorie": "Chaise",
       "poids_moyen": 4.0
     },
     "description_panne": "Pied qui branle",
     "marque": null,
     "reparateur": null,
-    "etat": "EN_ATTENTE",
-    "resultat": null,
-    "diagnostic": null,
+    "etat": "TERMINE",
+    "resultat": "REPARE",
+    "diagnostic": "lkj",
     "date_arrivee": "2026-11-21T11:05:00"
   },
   {
@@ -250,7 +250,7 @@
       "derniere_visite": "2026-11-21T11:30:00"
     },
     "type_objet": {
-      "categorie": "Objets divers",
+      "categorie": "sèche-cheveux",
       "poids_moyen": 0.8
     },
     "description_panne": "Souffle froid uniquement",
@@ -264,28 +264,5 @@
     "resultat": "NON_REPARABLE",
     "diagnostic": "Thermostat grillé, réparation trop coûteuse",
     "date_arrivee": "2026-11-21T11:30:00"
-  },
-  {
-    "id": 11,
-    "visiteur": {
-      "id": 10,
-      "nom_visiteur": "Marcus",
-      "prenom_visiteur": "Price",
-      "num_tel": null,
-      "email": null,
-      "accord": false,
-      "derniere_visite": "2026-12-08T09:59:45.739469"
-    },
-    "type_objet": {
-      "categorie": "Textile",
-      "poids_moyen": 0.7
-    },
-    "description_panne": "Trou dans la manche",
-    "marque": null,
-    "reparateur": null,
-    "etat": "EN_ATTENTE",
-    "resultat": null,
-    "diagnostic": null,
-    "date_arrivee": "2026-12-08T10:00:03.899866"
   }
 ]

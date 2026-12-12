@@ -81,35 +81,33 @@ def main():
 
                 entree = tui_simple.choisir_fonctionnalites()
 
-                #menu principal des fonctionnalités
-                match entree:
-                    case "0":
-                        print("Merci et au revoir !")
-                        #quitter la boucle
-                        break
-                #F-01
-                    case "1": #F-01 A remplacer plus tard dans le domaine par une unique methode qui contient toutes les méthodes suivantes
-                        liste_visiteur = []
-                        for f in registre.fiches_par_ordre_arrivee():
-                            liste_visiteur.append(f.visiteur)
-                        visiteur = tui_simple.choisir_visiteur(liste_visiteur)
-                        if not visiteur:
-                            visiteur = Visiteur(id=id_max_visiteur, **tui_simple.demander_infos_creation_visiteur())
-                            id_max_visiteur += 1
-                        type_objet = tui_simple.choisir_type_objet(liste_type_objet)
-                        panne = tui_simple.demander_panne()
-                        marque = tui_simple.demander_marque()
-                        fiche = Fiche(
-                            id=id_max_fiche,
-                            visiteur=visiteur,
-                            type_objet=type_objet,
-                            description_panne=panne,
-                            marque=marque,
-                        )
-                        id_max_fiche += 1
-                        registre.ajout_file_attente(fiche)
-                        demarrage.sauver_fiche(fiche)
-                        tui_simple.afficher_fiche_ajoutee(fiche)
+        #menu principal des fonctionnalités
+        match entree:
+            case "0":
+                print("Merci et au revoir !")
+                #quitter la boucle
+                break
+        #F-01
+            case "1": #F-01 A remplacer plus tard dans le domaine par une unique methode qui contient toutes les méthodes suivantes
+                liste_visiteur = registre.liste_visiteurs()
+                visiteur = tui_simple.choisir_visiteur(liste_visiteur)
+                if not visiteur:
+                    visiteur = Visiteur(id=id_max_visiteur, **tui_simple.demander_infos_creation_visiteur())
+                    id_max_visiteur += 1
+                type_objet = tui_simple.choisir_type_objet(liste_type_objet)
+                panne = tui_simple.demander_panne()
+                marque = tui_simple.demander_marque()
+                fiche = Fiche(
+                    id=id_max_fiche,
+                    visiteur=visiteur,
+                    type_objet=type_objet,
+                    description_panne=panne,
+                    marque=marque,
+                )
+                id_max_fiche += 1
+                registre.ajout_file_attente(fiche)
+                demarrage.sauver_fiche(fiche)
+                tui_simple.afficher_fiche_ajoutee(fiche)
 
                     case "2": #F-02
                         reparateur = tui_simple.demander_reparateur(registre)
@@ -156,19 +154,52 @@ def main():
                         liste_toutes_fiches = registre.historique
                         tui_simple.demander_une_fiche(liste_toutes_fiches)
 
-                    case "6": #Restaurer une sauvegarde
-                        nom = tui_simple.choisir_sauvegarde(demarrage.lister_sauvegardes())
-                        if nom is None:
+            case "6": #Restaurer une sauvegarde
+                nom = tui_simple.choisir_sauvegarde(demarrage._lister_sauvegardes())
+                if nom is None:
+                    continue
+                try:
+                    etat = demarrage.restauration(nom)
+                    registre = RegistreFiches(etat[2])
+                    id_max_fiche = etat[0] + 1
+                    id_max_visiteur = etat[1] + 1
+                    print(f"\nLa sauvegarde du {nom} a été restaurée.\n")
+                except ValueError as erreur:
+                    print(f"\n{erreur}\n")
+            
+            case "7": # Gestion des visiteurs
+                historique = RegistreFiches(demarrage.get_fiches_sauvegarde_actuelle())
+                visiteur = tui_simple.choisir_visiteur_existant(historique.liste_visiteurs())
+                if visiteur is None:
+                    continue
+                action = tui_simple.choisir_action_visiteur()
+                if action == "0":
+                    continue
+                fiches_visiteur = historique.fiches_du_visiteur(visiteur)
+                if action == "1":
+                    tui_simple.afficher_historique_visiteur(visiteur, fiches_visiteur)
+                    continue
+                try:
+                    if action == "2":
+                        nom, prenom = tui_simple.demander_identite()
+                        for f in fiches_visiteur:
+                            f.visiteur.modifier_identite(nom, prenom)
+                    elif action == "3":
+                        num_tel, email = tui_simple.demander_coordonnees()
+                        for f in fiches_visiteur:
+                            f.visiteur.modifier_coordonnees(num_tel, email)
+                    elif action == "4":
+                        if not tui_simple.confirmer("Voulez-vous vraiment effacer ses coordonnées ?"):
                             continue
-                        try:
-                            etat = demarrage.restauration(nom)
-                            registre = RegistreFiches(etat[2], demarrage.get_fiches_sauvegarde_actuelle())
-                            id_max_fiche = etat[0] + 1
-                            id_max_visiteur = etat[1] + 1
-                            print(f"\nLa sauvegarde du {nom} a été restaurée.\n")
-                        except ValueError as erreur:
-                            print(f"\n{erreur}\n")
-            break
+                        for f in fiches_visiteur:
+                            f.visiteur.effacement()
+                    for f in fiches_visiteur:
+                        demarrage.sauver_fiche(f)
+                    _, _, fiches = demarrage.chargement()
+                    registre = RegistreFiches(fiches)
+                    tui_simple.afficher_visiteur_modifie(visiteur)
+                except (ValueError, TypeError) as erreur:
+                    tui_simple.afficher_erreur(erreur)
 
 if __name__ == "__main__":
     main()
