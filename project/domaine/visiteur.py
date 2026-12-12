@@ -75,6 +75,32 @@ class Visiteur:
         self.__accord = False
         self.__email = None
         self.__num_tel = None
+    
+    def modifier_identite(self, nom_visiteur: str, prenom_visiteur: str) -> None:
+        """Corrige le nom et le prénom du visiteur (erreur d'encodage à l'accueil)."""
+        if not isinstance(nom_visiteur, str) or not isinstance(prenom_visiteur, str):
+            raise TypeError("Le nom et le prénom doivent être des str")
+        nom_visiteur = nom_visiteur.strip()
+        prenom_visiteur = prenom_visiteur.strip()
+        if not nom_visiteur or not prenom_visiteur:
+            raise ValueError("Le nom et le prénom ne peuvent pas être vides")
+        self.__nom_visiteur = nom_visiteur.title()
+        self.__prenom_visiteur = prenom_visiteur.title()
+
+    def modifier_coordonnees(self, num_tel: str | None, email: str | None) -> None:
+        """Corrige le téléphone et l'e-mail du visiteur, seulement s'il a donné son accord."""
+        if not self.__accord:
+            raise ValueError("Le visiteur n'a pas donné son accord : ses coordonnées ne peuvent pas être enregistrées.")
+        if num_tel is not None and not isinstance(num_tel, str):
+            raise TypeError("Le numéro de téléphone doit être un str")
+        if email is not None and not isinstance(email, str):
+            raise TypeError("L'email doit être un str")
+        if num_tel is not None:
+            num_tel = num_tel.strip() or None
+        if email is not None:
+            email = email.strip() or None
+        self.__num_tel = num_tel
+        self.__email = email
 
 if __name__ == "__main__":
     visiteur1 = Visiteur(1, "Dubois", "Marie", "0476882211", "test@gmail.com", True)

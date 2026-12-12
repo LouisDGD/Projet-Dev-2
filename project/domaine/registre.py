@@ -1,6 +1,7 @@
 from domaine.fiche import Fiche
 from domaine.enums import Resultat
 from datetime import datetime, timedelta
+from domaine.visiteur import Visiteur
 
 
 class RegistreFiches:
@@ -90,6 +91,24 @@ class RegistreFiches:
             if fiche.id == id_fiche:
                 return fiche
         return None
+    
+    def liste_visiteurs(self) -> list[Visiteur]:
+        """Renvoie tous les visiteurs présents dans les fiches, sans doublon, dans l'ordre de leur première visite."""
+        visiteurs = []
+        ids_deja_vus = []
+        for fiche in self.fiches_par_ordre_arrivee():
+            if fiche.visiteur.id not in ids_deja_vus:
+                ids_deja_vus.append(fiche.visiteur.id)
+                visiteurs.append(fiche.visiteur)
+        return visiteurs
+
+    def fiches_du_visiteur(self, visiteur: Visiteur) -> list[Fiche]:
+        """Renvoie toutes les fiches du visiteur donné (comparé par son id), de la plus ancienne à la plus récente."""
+        fiches = []
+        for fiche in self.fiches_par_ordre_arrivee():
+            if fiche.visiteur.id == visiteur.id:
+                fiches.append(fiche)
+        return fiches
 
     @staticmethod
     def suppression_infos_personnelles(fiches: list[Fiche], date: datetime | None = None) -> list[Fiche]:

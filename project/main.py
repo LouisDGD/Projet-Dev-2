@@ -85,9 +85,7 @@ def main():
                 break
         #F-01
             case "1": #F-01 A remplacer plus tard dans le domaine par une unique methode qui contient toutes les méthodes suivantes
-                liste_visiteur = []
-                for f in registre.fiches_par_ordre_arrivee():
-                    liste_visiteur.append(f.visiteur)
+                liste_visiteur = registre.liste_visiteurs()
                 visiteur = tui_simple.choisir_visiteur(liste_visiteur)
                 if not visiteur:
                     visiteur = Visiteur(id=id_max_visiteur, **tui_simple.demander_infos_creation_visiteur())
@@ -160,6 +158,40 @@ def main():
                     print(f"\nLa sauvegarde du {nom} a été restaurée.\n")
                 except ValueError as erreur:
                     print(f"\n{erreur}\n")
+            
+            case "7": # Gestion des visiteurs
+                historique = RegistreFiches(demarrage.get_fiches_sauvegarde_actuelle())
+                visiteur = tui_simple.choisir_visiteur_existant(historique.liste_visiteurs())
+                if visiteur is None:
+                    continue
+                action = tui_simple.choisir_action_visiteur()
+                if action == "0":
+                    continue
+                fiches_visiteur = historique.fiches_du_visiteur(visiteur)
+                if action == "1":
+                    tui_simple.afficher_historique_visiteur(visiteur, fiches_visiteur)
+                    continue
+                try:
+                    if action == "2":
+                        nom, prenom = tui_simple.demander_identite()
+                        for f in fiches_visiteur:
+                            f.visiteur.modifier_identite(nom, prenom)
+                    elif action == "3":
+                        num_tel, email = tui_simple.demander_coordonnees()
+                        for f in fiches_visiteur:
+                            f.visiteur.modifier_coordonnees(num_tel, email)
+                    elif action == "4":
+                        if not tui_simple.confirmer("Voulez-vous vraiment effacer ses coordonnées ?"):
+                            continue
+                        for f in fiches_visiteur:
+                            f.visiteur.effacement()
+                    for f in fiches_visiteur:
+                        demarrage.sauver_fiche(f)
+                    _, _, fiches = demarrage.chargement()
+                    registre = RegistreFiches(fiches)
+                    tui_simple.afficher_visiteur_modifie(visiteur)
+                except (ValueError, TypeError) as erreur:
+                    tui_simple.afficher_erreur(erreur)
 
 if __name__ == "__main__":
     main()
