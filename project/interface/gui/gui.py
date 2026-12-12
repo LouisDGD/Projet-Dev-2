@@ -12,6 +12,7 @@ from interface.gui.prendre_en_charge import FormulairePriseEnCharge
 from interface.gui.restauration_sauvegarde import RestaurationSauvegarde
 from data.sauvegarde import Sauvegarde
 from interface.gui.rechercher_fiche import RechercherFiche
+from interface.gui.gestion_visiteurs import GestionVisiteurs
 
 
 POLICE = "Segoe UI"
@@ -68,6 +69,7 @@ class Application:
                 "Nouvel objet": self.enregistrer_objet,
                 "Prendre en charge": self.prendre_en_charge,
                 "Compléter une fiche": self.completer_fiche,
+                "Gérer le visiteur": self.gerer_visiteurs,
                 "Historique" : self.afficher_historique_toutes_les_fiches,
                 "Rechercher une fiche" : self.rechercher_fiche_visiteur,
                 "Restaurer une sauvegarde" : self.restaurer_une_sauvegarde
@@ -116,6 +118,10 @@ class Application:
         self.id = id_max_fiche + 1
         self.rafraichir_tab()
         self.message.config(text="La sauvegarde a été restaurée.")
+
+    def gerer_visiteurs(self) -> None:
+        GestionVisiteurs(self.app, self.registre, self.sauvegarde)
+        self.rafraichir_tab()
 
     
 if __name__ == "__main__":
