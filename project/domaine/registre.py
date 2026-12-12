@@ -6,15 +6,21 @@ from domaine.visiteur import Visiteur
 
 class RegistreFiches:
 
-    def __init__(self, fiches_existantes: list[Fiche] = None):
-        self.__file_attente = fiches_existantes if fiches_existantes else []
-
+    def __init__(self, fiches_existantes_filtrees: list[Fiche] | None = None, fiches_totales: list[Fiche] | None = None):
+        self.__file_attente = fiches_existantes_filtrees if fiches_existantes_filtrees else []
+        self.__historique = fiches_totales if fiches_totales else []
+    
+    @property
+    def historique(self) -> list[Fiche]:
+        return self.__historique
+    
     def ajout_file_attente(self, fiche: Fiche) -> None:
-        """Ajoute l'élement a la file d'attente
+        """Ajoute l'élement a la file d'attente et à l'historique
                 PRE : aucune.
-                POST : L'élément est ajouté a la file d'attente file_attente[].
+                POST : L'élément est ajouté a file_attente[] et à historique[].
         """
         self.__file_attente.append(fiche)
+        self.__historique.append(fiche)
         
         return None
 
@@ -80,7 +86,7 @@ class RegistreFiches:
         nom = nom_visiteur.strip().title()
         prenom = prenom_visiteur.strip().title()
         fiches_trouvees = []
-        for fiche in self.__file_attente:
+        for fiche in self.__historique:
             if fiche.visiteur.nom_visiteur == nom:
                 if fiche.visiteur.prenom_visiteur == prenom:
                     fiches_trouvees.append(fiche)

@@ -29,6 +29,10 @@ class Reparateur:
     @property
     def specialite(self) -> str:
             return self.__specialite
+    
+    @property
+    def identite(self) -> str:
+         return f"{self.nom} {self.prenom}"
 
     def __str__(self) -> str:
             return f"{self.nom} {self.prenom} : {self.specialite}"

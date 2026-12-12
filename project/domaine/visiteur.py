@@ -55,6 +55,9 @@ class Visiteur:
     def prenom_visiteur(self) -> str:
         return self.__prenom_visiteur
     @property
+    def identite(self) -> str:
+        return f"{self.__nom_visiteur} {self.__prenom_visiteur}"
+    @property
     def accord(self) -> bool:
         return self.__accord
     @property
