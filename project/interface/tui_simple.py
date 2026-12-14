@@ -138,7 +138,7 @@ def get_infos_visiteur(visiteur: Visiteur) -> str:
 
 def afficher_tableau_visiteurs(visiteurs: list[Visiteur]) -> None:
     deja_print = []
-    """Affi(éche l'en-tête une seule fois, puis une ligne par visiteur."""
+    """Affiche l'en-tête une seule fois, puis une ligne par visiteur."""
     print(f"{'N°':^6} | {'Nom':^20} | {'Prénom':^20}")
     print("-" * LONGUEUR_FENETRE)
     for v in visiteurs:
@@ -163,12 +163,11 @@ def get_infos_reparateur(reparateur: Reparateur) -> str:
 
 #TODO
 def choisir_fonctionnalites() -> str:
-    afficher_separateur()
-    CHOIX_AUTORISES = ("0", "1", "2", "3", "4", "5", "6")
+    CHOIX_AUTORISES = ("0", "1", "2", "3", "4", "5", "6", "7")
     print("\nVoici la liste des fonctionnalités qui sont disponibles")
     while True:
-        print("\n  1) Enregistrer un objet\n  2) Prendre en charge\n  3) Compléter une fiche\n  4) Afficher les fiches de cette session\n  5) Rechercher la fiche d'un visiteur\n  6) Restaurer une sauvegarde\n  0) Quitter\n")
-        choix = demander_texte('Veuillez entrer le chiffre de la fonctionnalité.\n  Exemple : Si vous voulez compléter une fiche, entrez uniquement 3\n').strip()
+        print("\n  1) Enregistrer un objet\n  2) Prendre en charge\n  3) Compléter une fiche\n  4) Afficher les fiches de cette session\n  5) Rechercher la fiche d'un visiteur\n  6) Restaurer une sauvegarde\n  7) Gérer les visiteurs\n  0) Quitter\n")
+        choix = demander_texte("Veuillez entrer le chiffre de la fonctionnalité.\n  Exemple : Si vous voulez compléter une fiche, entrez uniquement 3\n").strip()
         if choix in CHOIX_AUTORISES:
             return choix
         print("Votre réponse ne correspond à aucune fonctionnalité.")
@@ -230,6 +229,7 @@ def afficher_erreur(erreur: Exception) -> None:
     """Affiche le message d'une erreur."""
     afficher_separateur()
     print(f"\n{erreur}\n")
+    afficher_separateur()
 
 def choisir_visiteur(visiteurs: list[Visiteur]) -> Visiteur | None:
     """Affiche les visiteurs et demande d'en choisir un par son id.
@@ -314,6 +314,75 @@ def choisir_sauvegarde(sauvegardes: list[str]) -> str | None:
                 return nom
             return None
         print("Ce numéro ne correspond à aucune sauvegarde.")
+def afficher_erreur(erreur: Exception) -> None:
+    """Affiche le message d'une erreur."""
+    print(f"\n{erreur}\n")
+
+def choisir_visiteur_existant(visiteurs: list[Visiteur]) -> Visiteur | None:
+    """Affiche les visiteurs et demande d'en choisir un par son id. Renvoie None si l'utilisateur annule."""
+    if not visiteurs:
+        print("\nAucun visiteur n'est encore enregistré.\n")
+        return None
+    print("\nVoici la liste des visiteurs enregistrés :\n")
+    afficher_tableau_visiteurs(visiteurs)
+    while True:
+        choix = demander_texte("\nEntrez l'id du visiteur à gérer, ou 0 pour revenir au menu.")
+        if choix == "0":
+            return None
+        for v in visiteurs:
+            if str(v.id) == choix:
+                print(f"\nVous avez choisi : {get_infos_visiteur(v)}\n")
+                return v
+        print("Aucun visiteur ne correspond à cet id. Veuillez réessayer.")
+
+def choisir_action_visiteur() -> str:
+    """Affiche les actions possibles sur un visiteur et renvoie le choix ("0" à "4")."""
+    while True:
+        print("Que voulez-vous faire ?\n"
+              "  1) Voir ses fiches\n"
+              "  2) Corriger son nom et son prénom\n"
+              "  3) Corriger son téléphone et son e-mail\n"
+              "  4) Retirer son accord (efface ses coordonnées)\n"
+              "  0) Revenir au menu")
+        choix = demander_texte("Entrez le numéro de l'action.")
+        if choix in ("0", "1", "2", "3", "4"):
+            return choix
+        print("Ce choix ne correspond à aucune action. Veuillez réessayer.")
+
+def afficher_historique_visiteur(visiteur: Visiteur, fiches: list[Fiche]) -> None:
+    """Affiche les informations du visiteur et toutes ses fiches."""
+    print(f"\nVisiteur : {get_infos_visiteur(visiteur)}")
+    if visiteur.accord:
+        print(f"Téléphone : {visiteur.num_tel or '-'}   E-mail : {visiteur.email or '-'}")
+    else:
+        print("Pas d'accord pour garder ses coordonnées.")
+    afficher_tableau_listes(fiches)
+
+def demander_identite() -> tuple[str, str]:
+    """Demande le nouveau nom et le nouveau prénom du visiteur."""
+    nom = demander_texte("Entrez le nom corrigé.")
+    prenom = demander_texte("Entrez le prénom corrigé.")
+    return nom, prenom
+
+def demander_coordonnees() -> tuple[str | None, str | None]:
+    """Demande le nouveau téléphone et le nouvel e-mail (vides autorisés)."""
+    num_tel = input("Numéro de téléphone (laisser vide si aucun) :\n >> ").strip() or None
+    email = input("Adresse e-mail (laisser vide si aucune) :\n >> ").strip() or None
+    return num_tel, email
+
+def confirmer(question: str) -> bool:
+    """Pose une question fermée et renvoie True si l'utilisateur répond Oui."""
+    while True:
+        reponse = demander_texte(question + ' Entrez "Oui" ou "Non".').capitalize()
+        if reponse == "Oui":
+            return True
+        if reponse == "Non":
+            return False
+        print("Votre réponse ne correspond ni à Oui, ni à Non.")
+
+def afficher_visiteur_modifie(visiteur: Visiteur) -> None:
+    """Confirme la modification du visiteur."""
+    print(f"\nLe visiteur a bien été modifié : {get_infos_visiteur(visiteur)}\n")
 
 def afficher_separateur() -> str:
     print("=" * LONGUEUR_FENETRE)

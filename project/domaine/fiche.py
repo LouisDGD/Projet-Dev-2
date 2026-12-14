@@ -24,7 +24,7 @@ class Fiche:
                 raise TypeError("La marque doit être un texte")
             marque = marque.strip()
             if not marque:
-                raise ValueError("La marque de la panne est obligatoire.")
+                raise ValueError("La marque de la panne est vide.")
         if date_arrivee is not None and not isinstance(date_arrivee, datetime):
             raise TypeError("La date d'arrivée n'est pas une date")
         if reparateur is not None and not isinstance(reparateur, Reparateur):
@@ -99,9 +99,12 @@ class Fiche:
         Ne renvoie rien.
         Exceptions :
              ValueError si le diagnostic est vide ou composé uniquement d'espaces
+             ValueError si la fiche n'a pas de réparateur assigné
              TypeError si le diagnostic n'est pas un str
         Dans ces cas, diagnostic n'est pas changé
         """
+        if not self.reparateur:
+                raise ValueError("Aucun réparateur assigné à cette fiche")
         if not isinstance(diagnostic, str):
             raise TypeError("Veuillez entrer du texte.")
         diagnostic = diagnostic.strip()
@@ -121,9 +124,15 @@ class Fiche:
         Ne renvoie rien.
         Exceptions :
              TypeError si le resultat n'est pas un membre de Resultat
+             ValueError si la fiche n'a pas de réparateur assigné
+             ValueError si la fiche n'a pas de diagnostic
              ValueError si le resultat est deja Resultat.REPARE
         Dans ces cas, resultat et état ne sont pas changés
         """
+        if not self.reparateur:
+            raise ValueError("Aucun réparateur assigné à cette fiche")
+        if not self.diagnostic:
+            raise ValueError("La fiche n'a pas de diagnostic")
         if not isinstance(resultat, Resultat):
             raise TypeError("Pas le type Resultat")
         if self.__resultat == Resultat.REPARE:

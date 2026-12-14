@@ -1,19 +1,26 @@
 from domaine.fiche import Fiche
 from domaine.enums import Resultat
 from datetime import datetime, timedelta
+from domaine.visiteur import Visiteur
 
 
 class RegistreFiches:
 
-    def __init__(self, fiches_existantes: list[Fiche] = None):
-        self.__file_attente = fiches_existantes if fiches_existantes else []
-
+    def __init__(self, fiches_existantes_filtrees: list[Fiche] | None = None, fiches_totales: list[Fiche] | None = None):
+        self.__file_attente = fiches_existantes_filtrees if fiches_existantes_filtrees else []
+        self.__historique = fiches_totales if fiches_totales else []
+    
+    @property
+    def historique(self) -> list[Fiche]:
+        return self.__historique
+    
     def ajout_file_attente(self, fiche: Fiche) -> None:
-        """Ajoute l'élement a la file d'attente
+        """Ajoute l'élement a la file d'attente et à l'historique
                 PRE : aucune.
-                POST : L'élément est ajouté a la file d'attente file_attente[].
+                POST : L'élément est ajouté a file_attente[] et à historique[].
         """
         self.__file_attente.append(fiche)
+        self.__historique.append(fiche)
         
         return None
 
@@ -79,7 +86,7 @@ class RegistreFiches:
         nom = nom_visiteur.strip().title()
         prenom = prenom_visiteur.strip().title()
         fiches_trouvees = []
-        for fiche in self.__file_attente:
+        for fiche in self.__historique:
             if fiche.visiteur.nom_visiteur == nom:
                 if fiche.visiteur.prenom_visiteur == prenom:
                     fiches_trouvees.append(fiche)
@@ -90,6 +97,24 @@ class RegistreFiches:
             if fiche.id == id_fiche:
                 return fiche
         return None
+    
+    def liste_visiteurs(self) -> list[Visiteur]:
+        """Renvoie tous les visiteurs présents dans les fiches, sans doublon, dans l'ordre de leur première visite."""
+        visiteurs = []
+        ids_deja_vus = []
+        for fiche in self.fiches_par_ordre_arrivee():
+            if fiche.visiteur.id not in ids_deja_vus:
+                ids_deja_vus.append(fiche.visiteur.id)
+                visiteurs.append(fiche.visiteur)
+        return visiteurs
+
+    def fiches_du_visiteur(self, visiteur: Visiteur) -> list[Fiche]:
+        """Renvoie toutes les fiches du visiteur donné (comparé par son id), de la plus ancienne à la plus récente."""
+        fiches = []
+        for fiche in self.fiches_par_ordre_arrivee():
+            if fiche.visiteur.id == visiteur.id:
+                fiches.append(fiche)
+        return fiches
 
     @staticmethod
     def suppression_infos_personnelles(fiches: list[Fiche], date: datetime | None = None) -> list[Fiche]:

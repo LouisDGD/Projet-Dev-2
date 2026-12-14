@@ -1,5 +1,6 @@
 import json
 import os
+import sys
 from datetime import datetime, timedelta
 
 from domaine.fiche import Fiche
@@ -14,9 +15,13 @@ class Sauvegarde:
     def __init__(self) -> None:
         self.__date_sauvegarde: datetime = datetime.now()
         self.__erreur: bool = False
-        self.__dossier_racine: str = "data/sauvegardes"
+        if getattr(sys, "frozen", False):
+            dossier_base = os.path.dirname(sys.executable)
+        else:
+            dossier_base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        self.__dossier_racine: str = os.path.join(dossier_base, "data", "sauvegardes")
         self.__format_date: str = "%Y-%m-%d"
-        self.__dossier: str = self.__dossier_racine + "/" + self.__date_sauvegarde.strftime(self.__format_date)
+        self.__dossier: str = os.path.join(self.__dossier_racine, self.__date_sauvegarde.strftime(self.__format_date))
         self.__erreur_chargement: bool = False
         self.__save_en_cours: str | None = None
 
@@ -125,11 +130,11 @@ class Sauvegarde:
                      diagnostic
                      )
 
-    def _lister_sauvegardes(self) -> list[str]:
+    def lister_sauvegardes(self) -> list[str]:
         try:
             noms = os.listdir(self.__dossier_racine)
         except OSError:
-            return []
+            raise OSError("Le dossier n'existe pas")
         sauvegardes = []
         for nom in noms:
             if os.path.isfile(os.path.join(self.__dossier_racine, nom, "fiches.json")):
@@ -265,7 +270,7 @@ class Sauvegarde:
         if self.__erreur:
             return 0, 0, []
 
-        for sauvegarde in self._lister_sauvegardes():
+        for sauvegarde in self.lister_sauvegardes():
             dossier = os.path.join(self.__dossier_racine, sauvegarde)
             chemin = os.path.join(dossier, "fiches.json")
             try:
@@ -339,7 +344,7 @@ class Sauvegarde:
         """
         if not isinstance(nom, str):
             raise TypeError("Le nom de la sauvegarde doit être un str")
-        if nom not in self._lister_sauvegardes():
+        if nom not in self.lister_sauvegardes():
             raise ValueError("Cette sauvegarde n'existe pas")
         if nom == self.__date_sauvegarde.strftime(self.__format_date):
             raise ValueError("C'est déjà la sauvegarde du jour")
