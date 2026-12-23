@@ -54,7 +54,7 @@ class RegistreFiches:
     
     def fiches_par_ordre_arrivee(self) -> list[Fiche]:
         """Renvoie toutes les fiches, de la plus ancienne à la plus récente.
-        PRE : chaque fiche de file_attente a une date_arrivee de type datetime.
+        PRE : aucune.
         POST : renvoie une nouvelle liste contenant toutes les fiches de file_attente,
         triées par date_arrivee croissante.
         Renvoie une liste vide si file_attente est vide.
@@ -82,7 +82,10 @@ class RegistreFiches:
         a le nom et le prénom donnés, sans tenir compte des majuscules ni des espaces autour.
         Renvoie une liste vide si aucune fiche ne correspond.
         Ne modifie rien
+        Exceptions : TypeError si nom_visiteur ou prenom_visiteur n'est pas un str.
         """
+        if not isinstance(nom_visiteur, str) or not isinstance(prenom_visiteur, str):
+            raise TypeError("Le nom et le prénom doivent être du texte.")
         nom = nom_visiteur.strip().title()
         prenom = prenom_visiteur.strip().title()
         fiches_trouvees = []
