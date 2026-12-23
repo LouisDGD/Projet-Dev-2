@@ -13,6 +13,7 @@ from interface.gui.restauration_sauvegarde import RestaurationSauvegarde
 from data.sauvegarde import Sauvegarde
 from interface.gui.rechercher_fiche import RechercherFiche
 from interface.gui.gestion_visiteurs import GestionVisiteurs
+from datetime import datetime
 
 
 POLICE = "Segoe UI"
@@ -54,6 +55,8 @@ class Application:
         self.tableau.configure(yscrollcommand=self.barre.set)
         self.tableau.pack(side="left", fill="both", expand=True)
         self.barre.pack(side="right", fill="y")
+        self.indicateurs = ttk.Label(self.app, anchor="w", text="")
+        self.indicateurs.pack(fill="x", padx=20)
         self.zone_erreur = ttk.Frame(self.app)
         self.zone_erreur = ttk.Frame(self.app)
         self.zone_erreur.pack(fill="x", padx=20, pady=5)
@@ -84,7 +87,9 @@ class Application:
             self.tableau.insert("", "end", str(f.id), values=(
                 f.id, f"{f.date_arrivee:%d/%m/%y à %H:%M}", f.visiteur.identite,
                 f.type_objet.categorie, f.etat.value, f.reparateur.identite if f.reparateur else "Pas attribué"))
-
+        chiffres = self.registre.indicateurs_session(datetime.now().date())
+        self.indicateurs.config(text=f"Session du jour : {chiffres['arrives']} objet(s) arrivé(s), {chiffres['repares']} réparé(s), {chiffres['non_reparables']} reparti(s) sans solution")
+        
     def enregistrer_objet(self) -> None:
         form = FormulaireObjet(self.app, self.registre, self.types_objet, self.id)
         if form.fiche:

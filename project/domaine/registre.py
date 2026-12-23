@@ -1,6 +1,6 @@
 from domaine.fiche import Fiche
 from domaine.enums import Resultat
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from domaine.visiteur import Visiteur
 
 
@@ -118,6 +118,19 @@ class RegistreFiches:
             if fiche.visiteur.id == visiteur.id:
                 fiches.append(fiche)
         return fiches
+
+    def indicateurs_session(self, jour: date) -> dict[str, int]:
+        if not isinstance(jour, date) or isinstance(jour, datetime):
+            raise TypeError("Le jour doit être une date (sans heure).")
+        indicateurs = {"arrives": 0, "repares": 0, "non_reparables": 0}
+        for fiche in self.__file_attente:
+            if fiche.date_arrivee.date() == jour:
+                indicateurs["arrives"] += 1
+            if fiche.resultat == Resultat.REPARE:
+                    indicateurs["repares"] += 1
+            elif fiche.resultat == Resultat.NON_REPARABLE:
+                    indicateurs["non_reparables"] += 1
+        return indicateurs
 
     @staticmethod
     def suppression_infos_personnelles(fiches: list[Fiche], date: datetime | None = None) -> list[Fiche]:

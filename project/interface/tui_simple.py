@@ -163,14 +163,20 @@ def get_infos_reparateur(reparateur: Reparateur) -> str:
 
 #TODO
 def choisir_fonctionnalites() -> str:
-    CHOIX_AUTORISES = ("0", "1", "2", "3", "4", "5", "6", "7")
+    CHOIX_AUTORISES = ("0", "1", "2", "3", "4", "5", "6", "7", "8")
     print("\nVoici la liste des fonctionnalités qui sont disponibles")
     while True:
-        print("\n  1) Enregistrer un objet\n  2) Prendre en charge\n  3) Compléter une fiche\n  4) Afficher les fiches de cette session\n  5) Rechercher la fiche d'un visiteur\n  6) Restaurer une sauvegarde\n  7) Gérer les visiteurs\n  0) Quitter\n")
+        print("\n  1) Enregistrer un objet\n  2) Prendre en charge\n  3) Compléter une fiche\n  4) Afficher les fiches de cette session\n  5) Rechercher la fiche d'un visiteur\n  6) Restaurer une sauvegarde\n  7) Gérer les visiteurs\n  8) Afficher les indicateurs de la session\n  0) Quitter\n")
         choix = demander_texte("Veuillez entrer le chiffre de la fonctionnalité.\n  Exemple : Si vous voulez compléter une fiche, entrez uniquement 3\n").strip()
         if choix in CHOIX_AUTORISES:
             return choix
         print("Votre réponse ne correspond à aucune fonctionnalité.")
+
+def afficher_indicateurs(indicateurs: dict[str, int]) -> None:
+    print("\nIndicateurs de la session du jour :")
+    print(f"  Objets arrivés         : {indicateurs['arrives']}")
+    print(f"  Objets réparés         : {indicateurs['repares']}")
+    print(f"  Repartis sans solution : {indicateurs['non_reparables']}\n")
 
 #TODO
 def lancer() -> None:
