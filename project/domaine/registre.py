@@ -1,6 +1,6 @@
 from domaine.fiche import Fiche
 from domaine.enums import Resultat
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from domaine.visiteur import Visiteur
 
 
@@ -54,7 +54,7 @@ class RegistreFiches:
     
     def fiches_par_ordre_arrivee(self) -> list[Fiche]:
         """Renvoie toutes les fiches, de la plus ancienne à la plus récente.
-        PRE : chaque fiche de file_attente a une date_arrivee de type datetime.
+        PRE : aucune.
         POST : renvoie une nouvelle liste contenant toutes les fiches de file_attente,
         triées par date_arrivee croissante.
         Renvoie une liste vide si file_attente est vide.
@@ -82,7 +82,10 @@ class RegistreFiches:
         a le nom et le prénom donnés, sans tenir compte des majuscules ni des espaces autour.
         Renvoie une liste vide si aucune fiche ne correspond.
         Ne modifie rien
+        Exceptions : TypeError si nom_visiteur ou prenom_visiteur n'est pas un str.
         """
+        if not isinstance(nom_visiteur, str) or not isinstance(prenom_visiteur, str):
+            raise TypeError("Le nom et le prénom doivent être du texte.")
         nom = nom_visiteur.strip().title()
         prenom = prenom_visiteur.strip().title()
         fiches_trouvees = []
@@ -115,6 +118,19 @@ class RegistreFiches:
             if fiche.visiteur.id == visiteur.id:
                 fiches.append(fiche)
         return fiches
+
+    def indicateurs_session(self, jour: date) -> dict[str, int]:
+        if not isinstance(jour, date) or isinstance(jour, datetime):
+            raise TypeError("Le jour doit être une date (sans heure).")
+        indicateurs = {"arrives": 0, "repares": 0, "non_reparables": 0}
+        for fiche in self.__file_attente:
+            if fiche.date_arrivee.date() == jour:
+                indicateurs["arrives"] += 1
+            if fiche.resultat == Resultat.REPARE:
+                    indicateurs["repares"] += 1
+            elif fiche.resultat == Resultat.NON_REPARABLE:
+                    indicateurs["non_reparables"] += 1
+        return indicateurs
 
     @staticmethod
     def suppression_infos_personnelles(fiches: list[Fiche], date: datetime | None = None) -> list[Fiche]:
