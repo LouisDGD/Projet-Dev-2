@@ -197,6 +197,10 @@ def main():
                             tui_simple.afficher_visiteur_modifie(visiteur)
                         except (ValueError, TypeError) as erreur:
                             tui_simple.afficher_erreur(erreur)
+                        
+                    case "8": #F-05 Indicateurs de la session
+                        indicateurs = registre.indicateurs_session(datetime.now().date())
+                        tui_simple.afficher_indicateurs(indicateurs)
 
 if __name__ == "__main__":
     main()

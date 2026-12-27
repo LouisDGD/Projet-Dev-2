@@ -188,6 +188,20 @@ class TestTrouverVisiteur(unittest.TestCase):
     def testEspacesNonIgnores(self) -> None:
         registre, _, _ = self.creer_registre()
         self.assertIsNone(registre.trouver_visiteur(" Derick", "Maxime"))
+    
+    def testDeuxFichesMemeVisiteur(self) -> None:
+        derick = creer_visiteur("Derick", "Maxime")
+        f1 = creer_fiche(derick)
+        f2 = creer_fiche(derick)
+        registre = RegistreFiches([f1, f2])
+        self.assertEqual(registre.trouver_visiteur("Derick", "Maxime"), derick)
+
+    def testFileNonModifiee(self) -> None:
+        f1 = creer_fiche(creer_visiteur("Derick", "Maxime"))
+        f2 = creer_fiche(creer_visiteur("Dubruille", "Xavier"))
+        registre = RegistreFiches([f1, f2])
+        registre.trouver_visiteur("Derick", "Maxime")
+        self.assertEqual(registre.fiches_par_ordre_arrivee(), [f1, f2])
 
 
 class TestRetireFileAttente(unittest.TestCase):
