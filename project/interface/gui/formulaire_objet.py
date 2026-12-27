@@ -38,11 +38,14 @@ class FormulaireObjet():
         self.__nom = self.creer_champ("Nom")
         self.__prenom = self.creer_champ("Prénom")
         self.__est_accord = tk.BooleanVar(value=False)
-        self.__accord = ttk.Checkbutton(
+        self.__accord = tk.Checkbutton(
             self.__zone_form,
             text="Est-ce que le client veut partager ses informations personnelles ?",
-            variable=self.__est_accord)
-        self.__accord.pack(padx=self.__padx)
+            variable=self.__est_accord,
+            command=self.changement_accord,
+            font=("Segoe UI", 14, "bold")
+            )
+        self.__accord.pack(padx=self.__padx, pady=5)
         self.__tel = self.creer_champ("Numéro de téléphone")
         self.__email = self.creer_champ("Email")
         self.__type = self.creer_liste("Type de l'objet", [t.categorie for t in self.__types_objet])
@@ -50,24 +53,45 @@ class FormulaireObjet():
         self.__marque = self.creer_champ("Marque (facultatif)")
         self.__erreur = tk.Label(self.__zone_form, foreground="#b00020", justify="left")
         self.__erreur.pack(padx=self.__padx)
+        self.__tel.config(state="disabled")
+        self.__email.config(state="disabled")
         ttk.Button(self.__form, text="Enregistrer", command=self.enregistrer).pack(padx=self.__padx)
+
+    def changement_accord(self) -> None:
+        if self.__est_accord.get() == True:
+            etat = "normal"
+        else:
+            etat = "disabled"
+            self.__tel.delete(0, tk.END)
+            self.__email.delete(0, tk.END)
+        self.__tel.config(state=etat)
+        self.__email.config(state=etat)
 
     def changement_visiteur(self) -> None:
         if self.__combo_visiteur.current() == 0:
             etat = "normal"
+            self.__nom.config(state=etat)
+            self.__prenom.config(state=etat)
+            self.__accord.config(state=etat)
+            self.changement_accord()
         else:
             etat = "disabled"
-        self.__nom.config(state=etat)
-        self.__prenom.config(state=etat)
-        self.__tel.config(state=etat)
-        self.__email.config(state=etat)
-        self.__accord.config(state=etat)
+            self.__tel.delete(0, tk.END)
+            self.__email.delete(0, tk.END)
+            self.__nom.delete(0, tk.END)
+            self.__prenom.delete(0, tk.END)
+            self.__est_accord.set(False)
+            self.__nom.config(state=etat)
+            self.__prenom.config(state=etat)
+            self.__tel.config(state=etat)
+            self.__email.config(state=etat)
+            self.__accord.config(state=etat)
 
     def activer_clavier(self) -> None:
         self.__form.bind("<Escape>", lambda e: self.__form.destroy())
         self.__form.bind("<Return>", lambda event: self.enregistrer())
 
-    def enregistrer(self) -> Fiche | None:
+    def enregistrer(self) -> None:
         try:
             categorie_choisie = self.__type.get()
             type_objet = None
@@ -84,11 +108,11 @@ class FormulaireObjet():
             else:
                 visiteur = self.__visiteurs[self.__combo_visiteur.current() - 1]
             fiche = Fiche(self.__registre.prochain_id_fiche(), visiteur, type_objet, self.__panne.get(), self.__marque.get() if self.__marque.get() else None, datetime.now())
-            self.__registre.ajout_file_attente(fiche)
         except (ValueError, TypeError) as e:
             self.__erreur.config(text=str(e))
             return
         self.__fiche = fiche
+        self.__registre.ajout_file_attente(fiche)
         self.__form.destroy()
             
     def creer_liste(self, libelle: str, valeurs: list[str]) -> ttk.Combobox:

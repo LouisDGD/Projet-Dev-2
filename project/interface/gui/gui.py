@@ -48,7 +48,7 @@ class Application:
         cadre_tableau = ttk.Frame(self.app)
         cadre_tableau.pack(fill="both", expand=True, padx=20, pady=5)
         self.tableau = ttk.Treeview(cadre_tableau, columns=NOMS_COLONNES, show="headings")
-        for colonne, titre in zip(NOMS_COLONNES, TITRES_COLONNES):
+        for colonne, titre in zip(NOMS_COLONNES, TITRES_COLONNES): #permet de construire les colonnes à partir des tuples (NOMS_COLONNES_1, TITRES_COLONNES_1)
             self.tableau.heading(colonne, text=titre, anchor="center")
             self.tableau.column(colonne, width=130, anchor="center")
         self.barre = ttk.Scrollbar(cadre_tableau, orient="vertical", command=self.tableau.yview)
@@ -108,8 +108,29 @@ class Application:
         self.rafraichir_tab()
 
     def afficher_historique_toutes_les_fiches(self) -> None:
-        #TODO implémenter tableau avec registre.historique
-        pass
+            fiches = self.registre.historique
+            if not fiches:
+                messagebox.showinfo("Historique", "Aucune fiche dans l'historique.", parent=self.app)
+                return
+            fenetre = tk.Toplevel(self.app)
+            fenetre.title("Historique complet des fiches")
+            cadre = ttk.Frame(fenetre)
+            cadre.pack(fill="both", expand=True, padx=15, pady=15)
+            tableau = ttk.Treeview(cadre, columns=NOMS_COLONNES, show="headings")
+            for colonne, titre in zip(NOMS_COLONNES, TITRES_COLONNES):
+                tableau.heading(colonne, text=titre, anchor="center")
+                tableau.column(colonne, width=140, anchor="center")
+            barre = ttk.Scrollbar(cadre, orient="vertical", command=tableau.yview)
+            tableau.configure(yscrollcommand=barre.set)
+            tableau.pack(side="left", fill="both", expand=True)
+            barre.pack(side="right", fill="y")
+            for f in fiches:
+                tableau.insert("", "end", values=(f.id, f"{f.date_arrivee:%d/%m/%y à %H:%M}", f.visiteur.identite,
+                        f.type_objet.categorie, f.etat.value, f.reparateur.identite if f.reparateur else "Pas attribué")
+                )
+            ttk.Button(fenetre, text="Fermer", command=fenetre.destroy).pack(pady=(0, 12))
+            fenetre.grab_set()
+            fenetre.wait_window()
 
     def rechercher_fiche_visiteur(self) -> None:
         RechercherFiche(self.app, self.registre)

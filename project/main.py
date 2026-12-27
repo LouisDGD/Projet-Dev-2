@@ -250,5 +250,12 @@ def main():
                         indicateurs = registre.indicateurs_session(datetime.now().date())
                         tui_simple.afficher_indicateurs(indicateurs)
 
+                    case "9":  # Historique complet de toutes les fiches
+                        fiches_historique = registre.historique
+                        if not fiches_historique:
+                            tui_simple.afficher_erreur(ValueError("Aucune fiche dans l'historique."))
+                            continue
+                        tui_simple.afficher_tableau_listes(fiches_historique)
+
 if __name__ == "__main__":
     main()
