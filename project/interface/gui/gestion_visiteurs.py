@@ -5,16 +5,10 @@ from tkinter import ttk, messagebox, simpledialog
 class GestionVisiteurs:
 
     def __init__(self, parent, registre, sauvegarde) -> None:
-        self.__fiches = registre.fiches_par_ordre_arrivee()
+        self.__registre = registre
+        self.__fiches = self.__registre.historique
         self.__sauvegarde = sauvegarde
-
-        self.__visiteurs = []
-        ids_deja_vus = []
-        for f in self.__fiches:
-            if f.visiteur.id not in ids_deja_vus:
-                self.__visiteurs.append(f.visiteur)
-                ids_deja_vus.append(f.visiteur.id)
-
+        self.__visiteurs = self.__registre.liste_visiteurs()
         self.__fenetre = tk.Toplevel(parent)
         self.__fenetre.title("Gestion des visiteurs")
 
@@ -26,6 +20,8 @@ class GestionVisiteurs:
         ttk.Button(self.__fenetre, text="Corriger nom et prénom", command=self.__corriger_identite).pack(fill="x", padx=10, pady=2)
         ttk.Button(self.__fenetre, text="Corriger téléphone et e-mail", command=self.__corriger_coordonnees).pack(fill="x", padx=10, pady=2)
         ttk.Button(self.__fenetre, text="Retirer son accord", command=self.__retirer_accord).pack(fill="x", padx=10, pady=2)
+        self.__fenetre.grab_set()
+        self.__fenetre.wait_window() 
 
 
     def __remplir_liste(self) -> None:
@@ -43,7 +39,10 @@ class GestionVisiteurs:
     def __sauver(self, visiteur) -> None:
         for f in self.__fiches:
             if f.visiteur.id == visiteur.id:
+                f.visiteur = visiteur
                 self.__sauvegarde.sauver_fiche(f)
+        self.__fiches = self.__registre.historique
+        self.__visiteurs = self.__registre.liste_visiteurs()
         self.__remplir_liste()
 
     def __voir_fiches(self) -> None:

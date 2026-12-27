@@ -30,7 +30,7 @@ class FormulairePriseEnCharge:
         infos = [c.get() for c in self.__champs]
         try:
             self.__fiche.prendre_en_charge(Reparateur(*infos))
-        except ValueError as erreur:
+        except Exception as erreur:
             messagebox.showerror("Prise en charge", str(erreur), parent=self.__fenetre)
             return
         self.__sauvegarde.sauver_fiche(self.__fiche)

@@ -1,28 +1,62 @@
 from domaine.fiche import Fiche
-from domaine.enums import Resultat
 from datetime import date, datetime, timedelta
 from domaine.visiteur import Visiteur
-
+from domaine.enums import Etat, Resultat
+from domaine.type_objet import TypeObjet
+from domaine.reparateur import Reparateur
 
 class RegistreFiches:
 
-    def __init__(self, fiches_existantes_filtrees: list[Fiche] | None = None, fiches_totales: list[Fiche] | None = None):
-        self.__file_attente = fiches_existantes_filtrees if fiches_existantes_filtrees else []
-        self.__historique = fiches_totales if fiches_totales else []
+    def __init__(self, fiches_totales: list[Fiche] | None = None):
+        self.__historique = list(fiches_totales) if fiches_totales else []
+        self.__file_attente = []
+        self.__fiche_id_max = 0
+        self.__visiteur_id_max = 0
+
+        if self.historique:
+            for f in self.historique:
+                if f.id > self.fiche_id_max:
+                    self.__fiche_id_max = f.id
+                if f.visiteur.id > self.visiteur_id_max:
+                    self.__visiteur_id_max = f.visiteur.id
+                if f.etat != Etat.TERMINE or f.resultat == Resultat.A_SUIVRE:
+                    self.__file_attente.append(f)
     
     @property
     def historique(self) -> list[Fiche]:
-        return self.__historique
-    
+        return list(self.__historique)
+
+    @property
+    def fiche_id_max(self):
+        return self.__fiche_id_max
+
+    @property
+    def visiteur_id_max(self):
+        return self.__visiteur_id_max
+
     def ajout_file_attente(self, fiche: Fiche) -> None:
-        """Ajoute l'élement a la file d'attente et à l'historique
+        """Ajoute l'élement a la file d'attente et à l'historique si l'id de la fiche n'existe pas encore dans l'historique.
                 PRE : aucune.
                 POST : L'élément est ajouté a file_attente[] et à historique[].
+                exception : ValueError si l'id de la fiche existe déjà dans une fiche.
+                            ValueError si le visiteur a déjà 2 objets dans la file d'attente.
         """
+        for f in self.__historique:
+            if f.id == fiche.id:
+                raise ValueError("L'id de la fiche existe déjà.")
+        compteur_objet = 0
+        for f in self.__file_attente:
+            if f.visiteur.id == fiche.visiteur.id:
+                compteur_objet += 1
+            if compteur_objet == 2:
+                raise ValueError("Le visiteur a déjà deux objets dans la file attente, cloturer ou réparer en un.")
+    
         self.__file_attente.append(fiche)
         self.__historique.append(fiche)
-        
-        return None
+        if fiche.id > self.fiche_id_max:
+            self.__fiche_id_max = fiche.id
+        if fiche.visiteur.id > self.visiteur_id_max:
+            self.__visiteur_id_max = fiche.visiteur.id
 
     def retire_file_attente(self, fiche:Fiche) -> None:
         for fiche_file_attente in self.__file_attente:
@@ -31,36 +65,40 @@ class RegistreFiches:
                 return
         raise ValueError("Cette fiche n'existe pas")
 
-    def prochain_id(self):
-        """Retourne l'id le plus élevé de la file d'attente +1
+    def prochain_id_fiche(self):
+        """Retourne l'id le plus élevé de l'historique +1
                 PRE : aucune.
                 POST : L'id est renvoyé
         """ 
-        if not self.__file_attente:
-            return 1
-        return max(fiche.id for fiche in self.__file_attente) + 1
-
-    def trouver_visiteur(self, nom, prenom):
-        """Retourne la fiche du visiteur dont le nom et le prénom sont données en paramètres
-                PRE : aucune.
-                POST : La fiche contenant le prénom et le nom donnés en paramètres est renvoyé
-        """ 
-        nom = nom.title()
-        prenom = prenom.title()
-        for fiche in self.__file_attente:
-            if fiche.visiteur.nom_visiteur == nom and fiche.visiteur.prenom_visiteur == prenom:
-                    return fiche.visiteur
-        return None
+        return self.fiche_id_max + 1
+    
+    def prochain_id_visiteur(self):
+            """Retourne l'id le plus élevé de l'historique +1
+                    PRE : aucune.
+                    POST : L'id est renvoyé
+            """ 
+            return self.visiteur_id_max + 1
     
     def fiches_par_ordre_arrivee(self) -> list[Fiche]:
-        """Renvoie toutes les fiches, de la plus ancienne à la plus récente.
+        """Renvoie toutes les fiches de la session, de la plus ancienne à la plus récente.
         PRE : aucune.
         POST : renvoie une nouvelle liste contenant toutes les fiches de file_attente,
-        triées par date_arrivee croissante.
+        triées par date_arrivee croissante mais si le visiteur a déjà une fiche dans la file d'attente, sa deuxieme fiche est mise à la fin de la liste. S'il y a plusieurs visiteurs avec deux fiches, elles sont classées par ordre d'arrivee.
         Renvoie une liste vide si file_attente est vide.
         Ne modifie rien
         """
-        return sorted(self.__file_attente, key=lambda fiche: fiche.date_arrivee)
+        triees = sorted(self.__file_attente, key=lambda fiche: fiche.date_arrivee)
+        deja_vus = []
+        premieres = []
+        deuxiemes = []
+
+        for f in triees:
+            if f.visiteur.id not in deja_vus:
+                deja_vus.append(f.visiteur.id)
+                premieres.append(f)
+            else:
+                deuxiemes.append(f)
+        return premieres + deuxiemes
 
     def rappel_a_suivre(self) -> list[Fiche]:
         """Renvoie la liste des fiches qui ont le résultat Resultat.A_SUIVRE
@@ -96,7 +134,7 @@ class RegistreFiches:
         return sorted(fiches_trouvees, key=lambda fiche: fiche.date_arrivee)
     
     def trouver_par_id(self, id_fiche: int) -> Fiche | None:
-        for fiche in self.__file_attente:
+        for fiche in self.__historique:
             if fiche.id == id_fiche:
                 return fiche
         return None
@@ -105,7 +143,7 @@ class RegistreFiches:
         """Renvoie tous les visiteurs présents dans les fiches, sans doublon, dans l'ordre de leur première visite."""
         visiteurs = []
         ids_deja_vus = []
-        for fiche in self.fiches_par_ordre_arrivee():
+        for fiche in self.__historique:
             if fiche.visiteur.id not in ids_deja_vus:
                 ids_deja_vus.append(fiche.visiteur.id)
                 visiteurs.append(fiche.visiteur)
@@ -114,10 +152,10 @@ class RegistreFiches:
     def fiches_du_visiteur(self, visiteur: Visiteur) -> list[Fiche]:
         """Renvoie toutes les fiches du visiteur donné (comparé par son id), de la plus ancienne à la plus récente."""
         fiches = []
-        for fiche in self.fiches_par_ordre_arrivee():
+        for fiche in self.__historique:
             if fiche.visiteur.id == visiteur.id:
                 fiches.append(fiche)
-        return fiches
+        return sorted(fiches, key=lambda f: f.date_arrivee)
 
     def indicateurs_session(self, jour: date) -> dict[str, int]:
         if not isinstance(jour, date) or isinstance(jour, datetime):

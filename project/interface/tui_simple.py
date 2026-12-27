@@ -23,26 +23,27 @@ def demander_texte(message_input: str) -> str:
             return reponse
         print("Entrée Invalide : votre choix est vide ou composé uniquement d'espaces.")
 
-def demander_une_fiche(liste_fiches: list[Fiche]) -> None:
+def demander_une_fiche() -> tuple[str, str] | None:
     while True:
         filtre = demander_texte("\nRechercher vous les objets uniquement avec le statut à suivre ?\n Entrer \"Oui\" ou \"Non\".\n Entrer 0 si vous voulez revenir au menu précédent.\n").strip().lower()
         if filtre == "0":
             return
-        trouvees = []
-        if filtre == "oui":
-            trouvees = recherche_fiche(True, liste_fiches)
-            if not trouvees:
-                print("\nAucune fiche ne correspond à ce nom.")
-                continue
-            afficher_tableau_listes(trouvees)
-        elif filtre == "non":
-            trouvees = recherche_fiche(False, liste_fiches)
-            if not trouvees:
-                print("\nAucune fiche ne correspond à ce nom.")
-                continue
-            afficher_tableau_listes(trouvees)
-        if trouvees:
-            return trouvees
+        if filtre in ("oui", "non"):
+            while True:
+                nom = demander_texte("\nEntrer le nom et le prénom de la personne.\nExemple : Dubois Anne\n Entrer 0 si vous voulez revenir au menu précédent.\n").strip()
+                if nom == "0":
+                    break
+                verif = demander_texte(f"\nVous avez entré {nom} \nEst-ce correct ? \nEntrer \"Oui\" ou \"Non\".\n Entrer 0 si vous voulez revenir au menu précédent.\n").strip().lower()
+                if verif == "oui":
+                    return filtre, nom
+                elif verif == "non":
+                    continue
+                elif verif == "0":
+                    return
+                else:
+                    print('Réponse invalide : entrer "oui", "non" ou 0.')
+        else:
+            print("Réponse invalide : entrer \"oui\" ou \"non\" ou 0.")
 
 def recherche_fiche(filtre: bool, liste_fiches: list[Fiche]) -> list[Fiche]:
     choix = demander_texte("\nEntrer le nom et le prénom de la personne.\nExemple : Dubois Anne\n Entrer 0 si vous voulez revenir au menu précédent.\n").strip()
@@ -100,22 +101,22 @@ def afficher_tableau_listes_reparateur(fiches: list[Fiche]) -> None:
         afficher_infos_fiche_reparateur(f)
     print("\n")
 
-def choisir_fiche_reparateur(registre: RegistreFiches, message: str) -> Fiche | None:
-    fiches_non_terminees = []
-    for f in registre.fiches_par_ordre_arrivee():
-        if f.etat != Etat.TERMINE:
-            fiches_non_terminees.append(f)
-    afficher_tableau_listes_reparateur(fiches_non_terminees)
+def choisir_fiche_reparateur(fiches: list[Fiche], message: str) -> Fiche | None:
+    if not fiches:
+        print("Aucune fiche disponible")
+        return
+    afficher_tableau_listes_reparateur(fiches)
     while True:
         choix = demander_texte(message)
         if choix == "0":
             return None
         try:
-            fiche = registre.trouver_par_id(int(choix))
+            id_choisis = int(choix)
         except ValueError:
-            fiche = None
-        if fiche and fiche.etat != Etat.TERMINE:
-            return fiche
+            id_choisis = None
+        for f in fiches:
+            if id_choisis == f.id:
+                return f
         print("Cette fiche n'existe pas ou est déjà terminée. Veuillez réessayer.")
         
 def afficher_tableau_listes(fiches: list[Fiche]) -> None:
@@ -160,8 +161,6 @@ def get_infos_reparateur(reparateur: Reparateur) -> str:
     """return le reparateur donné en paramètre"""
     return f"{reparateur.prenom} {reparateur.nom}" if reparateur else "-"
 
-
-#TODO
 def choisir_fonctionnalites() -> str:
     CHOIX_AUTORISES = ("0", "1", "2", "3", "4", "5", "6", "7", "8")
     print("\nVoici la liste des fonctionnalités qui sont disponibles")
@@ -178,23 +177,27 @@ def afficher_indicateurs(indicateurs: dict[str, int]) -> None:
     print(f"  Objets réparés         : {indicateurs['repares']}")
     print(f"  Repartis sans solution : {indicateurs['non_reparables']}\n")
 
-#TODO
 def lancer() -> None:
     print("Bienvenue dans")
     print("REPAIR CAFÉ MANAGER : La Clé à Molette à Forest")
 
-def choisir_fiche(registre: RegistreFiches, message: str) -> Fiche | None:
-    afficher_tableau_listes(registre.fiches_par_ordre_arrivee())
+def choisir_fiche(fiches: list[Fiche], message: str) -> Fiche | None:
+    if not fiches:
+        print("\nAucune fiche disponible.\n")
+        return None
+    afficher_tableau_listes(fiches)
     while True:
         choix = demander_texte(message)
         if choix == "0":
             return None
         try:
-            fiche = registre.trouver_par_id(int(choix))
+            id_choisi = int(choix)
         except ValueError:
-            fiche = None
-        if fiche:
-            return fiche
+            id_choisi = None
+        if id_choisi is not None:
+            for f in fiches:
+                if f.id == id_choisi:
+                    return f
         print("Cette fiche n'existe pas. Veuillez réessayer.")
 
 def choisir_resultat() -> Resultat:
@@ -209,21 +212,23 @@ def choisir_resultat() -> Resultat:
             return Resultat.A_SUIVRE
         print("Ce choix ne correspond à aucun résultat. Veuillez réessayer.")
 
-def demander_reparateur(registre: RegistreFiches) -> Reparateur | None:
-    """Demande au réparateur son nom, son prénom et sa spécialité.
-    Renvoie None s'il a déjà une fiche en cours.
+def demander_reparateur() -> tuple[str, str, str] | None:
     """
-    nom = demander_texte("Entrez votre nom.")
-    prenom = demander_texte("Entrez votre prénom.")
-    specialite = demander_texte("Entrez votre spécialité.")
-    reparateur = Reparateur(nom, prenom, specialite)
-    print(f"\nVous êtes : {get_infos_reparateur(reparateur)}\n")
-    for f in registre.fiches_par_ordre_arrivee():
-        if f.etat == Etat.EN_COURS and f.reparateur is not None:
-            if f.reparateur.nom.lower() == nom.lower() and f.reparateur.prenom.lower() == prenom.lower():
-                print(f"Vous avez déjà la fiche n°{f.id} en cours. Terminez-la avant d'en prendre une autre.\n")
-                return None
-    return reparateur
+    Demande au réparateur son nom, son prénom et sa spécialité.
+    """
+    while True:
+        nom = demander_texte("Entrez votre nom.")
+        prenom = demander_texte("Entrez votre prénom.")
+        specialite = demander_texte("Entrez votre spécialité.")
+        print(f"\nVous avez entré : \nNom : {nom}\nPrénom : {prenom}\nSpécialité : {specialite}")
+        choix = input("\n Êtes-vous d'accord avec ce que vous avez entré ?\n Entrer \"oui\" ou \"non\".\n Entrer 0 pour revenir en arrière.\n").strip().lower()
+        while choix not in ("oui", "non", "0"):
+            choix = input("\nCe choix n'est pas un choix valide.\n").strip().lower()
+        if choix == "0":
+            return
+        if choix == "oui":
+            return nom, prenom, specialite
+        print("\nVous n'êtes pas d'accord\n")
 
 def afficher_prise_en_charge(fiche: Fiche) -> None:
     afficher_separateur()
@@ -320,9 +325,6 @@ def choisir_sauvegarde(sauvegardes: list[str]) -> str | None:
                 return nom
             return None
         print("Ce numéro ne correspond à aucune sauvegarde.")
-def afficher_erreur(erreur: Exception) -> None:
-    """Affiche le message d'une erreur."""
-    print(f"\n{erreur}\n")
 
 def choisir_visiteur_existant(visiteurs: list[Visiteur]) -> Visiteur | None:
     """Affiche les visiteurs et demande d'en choisir un par son id. Renvoie None si l'utilisateur annule."""
@@ -335,8 +337,13 @@ def choisir_visiteur_existant(visiteurs: list[Visiteur]) -> Visiteur | None:
         choix = demander_texte("\nEntrez l'id du visiteur à gérer, ou 0 pour revenir au menu.")
         if choix == "0":
             return None
+        try:
+            id_choisi = int(choix)
+        except ValueError:
+            print("Veuillez entrer un numéro d'id valide ou 0.")
+            continue
         for v in visiteurs:
-            if str(v.id) == choix:
+            if id_choisi == v.id:
                 print(f"\nVous avez choisi : {get_infos_visiteur(v)}\n")
                 return v
         print("Aucun visiteur ne correspond à cet id. Veuillez réessayer.")
@@ -390,7 +397,7 @@ def afficher_visiteur_modifie(visiteur: Visiteur) -> None:
     """Confirme la modification du visiteur."""
     print(f"\nLe visiteur a bien été modifié : {get_infos_visiteur(visiteur)}\n")
 
-def afficher_separateur() -> str:
+def afficher_separateur() -> None:
     print("=" * LONGUEUR_FENETRE)
 
 

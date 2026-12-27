@@ -8,6 +8,7 @@ from domaine.enums import Etat, Resultat
 from data.sauvegarde import Sauvegarde
 import interface.tui_simple as tui_simple
 import interface.gui.gui as gui
+from interface.tui_simple import get_infos_reparateur
 
 def initialister(liste_reparateur: list, liste_visiteur: list, liste_type_objet: list, liste_fiche: list, id_fiche: int):
     reparateurs_donnees = [['THIEL', 'Valentin', 'Grille-pain'], ['DEGAND', 'Louis', 'Ecran d\'ordinateur'], ['MARTIN', 'Loic', 'Ninja Creamy']]
@@ -51,13 +52,10 @@ def main():
     etat_initial = demarrage.chargement()
 
     #liste_fiches = demarrage.get_fiches_sauvegarde_actuelle()
-    id_max_fiche = etat_initial[0] + 1
-    id_max_visiteur = etat_initial[1] + 1
-    registre = RegistreFiches(etat_initial[2], demarrage.get_fiches_sauvegarde_actuelle())
+    registre = RegistreFiches(demarrage.get_fiches_sauvegarde_actuelle())
     liste_reparateur = []
     liste_visiteur = []
-    liste_type_objet = [ # TODO : trouver si on la met en persistance et comment on les inclus. On devrait pouvoir en ajouter et en enlever dcp...
-        #Source repair café
+    liste_type_objet = [
         TypeObjet("vélo", 15.1),#Repris tel quel
         TypeObjet("meuble", 7.3),#Repris tel quel
         TypeObjet("petit électroménager", 4.3), #Electricals 3.0 kg + Mechanicals 5.6 kg
@@ -66,13 +64,13 @@ def main():
         TypeObjet("objets divers", 1.8), #Autres 2.4 kg
         ]
     liste_fiche = []
-    #id_max_fiche = initialister(liste_reparateur, liste_visiteur, liste_type_objet, liste_fiche, id_max_fiche)
+    #fiche_id_max = initialister(liste_reparateur, liste_visiteur, liste_type_objet, liste_fiche, fiche_id_max)
     #for fiche in liste_fiche:
         #registre.ajout_file_attente(fiche)
     while True:
-        choix_interface = tui_simple.demander_texte("Voulez vous lancer le TUI ou le GUI ?\n Entrez GUI ou TUI")
+        choix_interface = tui_simple.demander_texte("Voulez vous lancer le TUI ou le GUI ?\n Entrez GUI ou TUI").upper()
         if choix_interface == "GUI":
-            gui.Application(registre, liste_type_objet, [], id_max_fiche, demarrage)
+            gui.Application(registre, liste_type_objet, [], demarrage)
             break
         elif choix_interface == "TUI":
             tui_simple.lancer()
@@ -88,33 +86,46 @@ def main():
                         #quitter la boucle
                         return
                 #F-01
-                    case "1": #F-01 A remplacer plus tard dans le domaine par une unique methode qui contient toutes les méthodes suivantes
+                    case "1": 
                         liste_visiteur = registre.liste_visiteurs()
                         visiteur = tui_simple.choisir_visiteur(liste_visiteur)
                         if not visiteur:
-                            visiteur = Visiteur(id=id_max_visiteur, **tui_simple.demander_infos_creation_visiteur())
-                            id_max_visiteur += 1
+                            visiteur = Visiteur(id=registre.prochain_id_visiteur(), **tui_simple.demander_infos_creation_visiteur())
                         type_objet = tui_simple.choisir_type_objet(liste_type_objet)
                         panne = tui_simple.demander_panne()
                         marque = tui_simple.demander_marque()
-                        fiche = Fiche(
-                            id=id_max_fiche,
-                            visiteur=visiteur,
-                            type_objet=type_objet,
-                            description_panne=panne,
-                            marque=marque,
-                        )
-                        id_max_fiche += 1
-                        registre.ajout_file_attente(fiche)
+                        try:
+                            fiche = Fiche(
+                                id=registre.prochain_id_fiche(),
+                                visiteur=visiteur,
+                                type_objet=type_objet,
+                                description_panne=panne,
+                                marque=marque
+                                )
+                            registre.ajout_file_attente(fiche)
+                        except (ValueError, TypeError) as e:
+                            tui_simple.afficher_erreur(e)
+                            continue
                         demarrage.sauver_fiche(fiche)
                         tui_simple.afficher_fiche_ajoutee(fiche)
         
                     case "2": #F-02
-                        reparateur = tui_simple.demander_reparateur(registre)
-                        if reparateur is None:
+                        reparateur = tui_simple.demander_reparateur()
+                        if not reparateur:
+                            continue
+                        reparateur = Reparateur(*reparateur)
+                        print(f"\nVous êtes : {get_infos_reparateur(reparateur)}\n")
+                        fiches = registre.fiches_par_ordre_arrivee()
+                        fiche_en_cours = None
+                        for f in fiches:
+                            if f.etat == Etat.EN_COURS and f.reparateur is not None and f.reparateur.identite == reparateur.identite:
+                                fiche_en_cours = f
+                                break
+                        if fiche_en_cours:
+                            tui_simple.afficher_erreur(ValueError(f"Vous avez déjà la fiche n°{fiche_en_cours.id} en cours.\nTerminez-la avant d'en prendre une autre."))
                             continue
                         while True:
-                            fiche = tui_simple.choisir_fiche(registre, "Entrez l'ID de la fiche que vous voulez prendre en charge.\nEntrez 0 pour revenir au menu.")
+                            fiche = tui_simple.choisir_fiche(fiches, "Entrez l'ID de la fiche que vous voulez prendre en charge.\nEntrez 0 pour revenir au menu.")
                             if fiche is None:
                                 break
                             try:
@@ -127,13 +138,25 @@ def main():
                                         
                     case "3": #F-03
                         print("Voici la liste des fiches disponibles : \n")
-                        choix_fiche = tui_simple.choisir_fiche_reparateur(registre, "Entrez l'ID de la fiche que vous voulez compléter\n >> ")
-                        choix_action = input("Quelle action voulez-vous effectuer sur cette fiche ?\n1)Modifier le diagnostic\n2)Modifier le resultat\n>> ")   
-                        if choix_action.strip() in ("1", "2"):
+                        fiches_a_prendre = []
+                        for f in registre.fiches_par_ordre_arrivee():
+                            if f.etat != Etat.TERMINE:
+                                fiches_a_prendre.append(f)
+                        choix_fiche = tui_simple.choisir_fiche_reparateur(fiches_a_prendre, "Entrez l'ID de la fiche que vous voulez compléter\n >> ")
+                        if choix_fiche is None:
+                            continue
+                        while True:
+                            choix_action = input("Quelle action voulez-vous effectuer sur cette fiche ?\n1)Modifier le diagnostic\n2)Modifier le resultat\n0) Retour au menu\n>>").strip()
+                            if choix_action == "0":
+                                break  
                             #modification du diagnostic
                             if choix_action == "1":
                                 diagnostic = tui_simple.demander_texte("Entrez le nouveau diagnostic.\n >> ")
-                                choix_fiche.modifier_diagnostic(diagnostic)
+                                try:
+                                    choix_fiche.modifier_diagnostic(diagnostic)
+                                except ValueError as e:
+                                    tui_simple.afficher_erreur(e)
+                                    continue
                                 demarrage.sauver_fiche(choix_fiche)
                                 print(f"Le diagnostic a bien été modifié.\nLe nouveau diagnostic est : {diagnostic}\n")
                             #modification du resultat
@@ -141,15 +164,33 @@ def main():
                                 nouveau_resultat = tui_simple.choisir_resultat()
                                 try:
                                     choix_fiche.modifier_resultat(nouveau_resultat)
-                                    print(f"Le résultat a bien été modifié. Le nouveau résultat est {nouveau_resultat.value}.\n")
-                                    demarrage.sauver_fiche(choix_fiche)
-                                except ValueError as erreur:
-                                    print(f"\n{erreur}\n")
+                                except ValueError as e:
+                                    tui_simple.afficher_erreur(e)
+                                    continue
+                                demarrage.sauver_fiche(choix_fiche)
+                                print(f"Le résultat a bien été modifié. Le nouveau résultat est {nouveau_resultat.value}.\n")
+                            else:
+                                print("Veuillez entrer 1 ou 2.\nEntrer 0 pour quitter ce menu.")
+
                     case "4": #afficher les fiches de la session
                         tui_simple.afficher_tableau_listes(registre.fiches_par_ordre_arrivee())
+
                     case "5": #F-04 Rechercher une fiche
-                        liste_toutes_fiches = registre.historique
-                        tui_simple.demander_une_fiche(liste_toutes_fiches)
+                        recherche = tui_simple.demander_une_fiche()
+                        if recherche is None:
+                            continue
+                        filtre, nom = recherche
+                        trouvees = []
+                        for f in registre.historique:
+                                nom_complet = f"{f.visiteur.nom_visiteur} {f.visiteur.prenom_visiteur}"
+                                if nom_complet == nom:
+                                    if filtre == "oui" and f.resultat != Resultat.A_SUIVRE:
+                                        continue
+                                    trouvees.append(f)
+                        if not trouvees:
+                            print("\nAucune fiche ne correspond à ce nom.")
+                            continue
+                        tui_simple.afficher_tableau_listes(trouvees)
         
                     case "6": #Restaurer une sauvegarde
                         nom = tui_simple.choisir_sauvegarde(demarrage._lister_sauvegardes())
@@ -158,24 +199,29 @@ def main():
                         try:
                             etat = demarrage.restauration(nom)
                             registre = RegistreFiches(etat[2])
-                            id_max_fiche = etat[0] + 1
-                            id_max_visiteur = etat[1] + 1
                             print(f"\nLa sauvegarde du {nom} a été restaurée.\n")
                         except ValueError as erreur:
-                            print(f"\n{erreur}\n")
+                            tui_simple.afficher_erreur(erreur)
                     
                     case "7": # Gestion des visiteurs
-                        historique = RegistreFiches(demarrage.get_fiches_sauvegarde_actuelle())
-                        visiteur = tui_simple.choisir_visiteur_existant(historique.liste_visiteurs())
+                        visiteurs = registre.liste_visiteurs()
+                        if not visiteurs:
+                            print("Aucun visiteur n'est enregistré.\n")
+                            continue
+
+                        visiteur = tui_simple.choisir_visiteur_existant(visiteurs)
                         if visiteur is None:
                             continue
+
                         action = tui_simple.choisir_action_visiteur()
                         if action == "0":
                             continue
-                        fiches_visiteur = historique.fiches_du_visiteur(visiteur)
+
+                        fiches_visiteur = registre.fiches_du_visiteur(visiteur)
                         if action == "1":
                             tui_simple.afficher_historique_visiteur(visiteur, fiches_visiteur)
                             continue
+
                         try:
                             if action == "2":
                                 nom, prenom = tui_simple.demander_identite()
@@ -190,10 +236,12 @@ def main():
                                     continue
                                 for f in fiches_visiteur:
                                     f.visiteur.effacement()
+                            else:
+                                print("\nVeuillez entrer 0, 1, 2, 3 ou 4\n")
+                                continue
                             for f in fiches_visiteur:
                                 demarrage.sauver_fiche(f)
-                            _, _, fiches = demarrage.chargement()
-                            registre = RegistreFiches(fiches)
+                            registre = RegistreFiches(demarrage.get_fiches_sauvegarde_actuelle())
                             tui_simple.afficher_visiteur_modifie(visiteur)
                         except (ValueError, TypeError) as erreur:
                             tui_simple.afficher_erreur(erreur)

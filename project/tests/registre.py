@@ -6,7 +6,7 @@ from domaine.type_objet import TypeObjet
 from domaine.enums import Etat, Resultat
 from domaine.reparateur import Reparateur
 from domaine.fiche import Fiche
-
+#TODO TROUVER FICHE AU LIEU DE TROUVER VISITEUR
 
 def creer_visiteur(nom="Derick", prenom="Maxime") -> Visiteur:
     return Visiteur(1, nom, prenom, None, None, False, datetime.datetime(2025, 10, 16, 14, 30))
