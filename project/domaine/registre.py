@@ -36,10 +36,14 @@ class RegistreFiches:
         return self.__visiteur_id_max
 
     def ajout_file_attente(self, fiche: Fiche) -> None:
-        """Ajoute l'élement a la file d'attente et à l'historique
+        """Ajoute l'élement a la file d'attente et à l'historique si l'id de la fiche n'existe pas encore dans l'historique.
                 PRE : aucune.
                 POST : L'élément est ajouté a file_attente[] et à historique[].
+                exception : ValueError si l'id de la fiche existe déjà dans une fiche.
         """
+        for f in self.__historique:
+            if f.id == fiche.id:
+                raise ValueError("L'id de la fiche existe déjà.")
         self.__file_attente.append(fiche)
         self.__historique.append(fiche)
         if fiche.id > self.fiche_id_max:
@@ -117,7 +121,7 @@ class RegistreFiches:
         nom = nom_visiteur.strip().title()
         prenom = prenom_visiteur.strip().title()
         fiches_trouvees = []
-        for fiche in self.historique:
+        for fiche in self.__historique:
             if fiche.visiteur.nom_visiteur == nom:
                 if fiche.visiteur.prenom_visiteur == prenom:
                     fiches_trouvees.append(fiche)

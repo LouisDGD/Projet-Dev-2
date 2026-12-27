@@ -90,7 +90,7 @@ class Application:
         self.indicateurs.config(text=f"Session du jour : {chiffres['arrives']} objet(s) arrivé(s), {chiffres['repares']} réparé(s), {chiffres['non_reparables']} reparti(s) sans solution")
         
     def enregistrer_objet(self) -> None:
-        form = FormulaireObjet(self.app, self.registre, self.types_objet, self.id)
+        form = FormulaireObjet(self.app, self.registre, self.types_objet)
         if form.fiche:
             self.sauvegarde.sauver_fiche(form.fiche)
             self.rafraichir_tab()
@@ -108,6 +108,7 @@ class Application:
         self.rafraichir_tab()
 
     def afficher_historique_toutes_les_fiches(self) -> None:
+        #TODO implémenter tableau avec registre.historique
         pass
 
     def rechercher_fiche_visiteur(self) -> None:
