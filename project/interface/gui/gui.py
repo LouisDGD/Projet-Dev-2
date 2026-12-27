@@ -130,7 +130,6 @@ class Application:
 
     
 if __name__ == "__main__":
-    from domaine.enums import Resultat
     from domaine.registre import RegistreFiches
     from domaine.reparateur import Reparateur
     from domaine.type_objet import TypeObjet

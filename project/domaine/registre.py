@@ -98,7 +98,6 @@ class RegistreFiches:
                 premieres.append(f)
             else:
                 deuxiemes.append(f)
-
         return premieres + deuxiemes
 
     def rappel_a_suivre(self) -> list[Fiche]:
