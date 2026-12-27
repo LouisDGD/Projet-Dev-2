@@ -22,11 +22,15 @@ class Visiteur:
                 if not isinstance(email, str):
                     raise TypeError("L'email doit être un str")
                 email = email.strip()
+                if "@" not in email or "." not in email.split("@")[-1]:
+                    raise ValueError("L'email n'est pas formé correctement")
                 if not email:
                     raise ValueError("l'email est vide ou n'est composé que d'espaces")
             if num_tel is not None:
                 if not isinstance(num_tel, str):
                     raise TypeError("Le numéro de téléphone doit être un str")
+                elif num_tel.isnumeric() == False:
+                    raise ValueError("Le numéro de téléphone ne respecte pas les conditions (Numéro entièrement composé de nombres)")    
                 num_tel = num_tel.strip()
                 if not num_tel:
                     raise ValueError("Le numéro est vide ou n'est composé que d'espaces")
