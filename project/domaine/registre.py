@@ -1,19 +1,40 @@
 from domaine.fiche import Fiche
-from domaine.enums import Resultat
 from datetime import date, datetime, timedelta
 from domaine.visiteur import Visiteur
+from domaine.enums import Etat, Resultat
+from domaine.type_objet import TypeObjet
+from domaine.reparateur import Reparateur
 
 
 class RegistreFiches:
 
-    def __init__(self, fiches_existantes_filtrees: list[Fiche] | None = None, fiches_totales: list[Fiche] | None = None):
-        self.__file_attente = fiches_existantes_filtrees if fiches_existantes_filtrees else []
-        self.__historique = fiches_totales if fiches_totales else []
+    def __init__(self, fiches_totales: list[Fiche] | None = None):
+        self.__historique = list(fiches_totales) if fiches_totales else []
+        self.__file_attente = []
+        self.__fiche_id_max = 0
+        self.__visiteur_id_max = 0
+
+        if self.historique:
+            for f in self.historique:
+                if f.id > self.fiche_id_max:
+                    self.__fiche_id_max = f.id
+                if f.visiteur.id > self.visiteur_id_max:
+                    self.__visiteur_id_max = f.visiteur.id
+                if f.etat != Etat.TERMINE or f.resultat == Resultat.A_SUIVRE:
+                    self.__file_attente.append(f)
     
     @property
     def historique(self) -> list[Fiche]:
-        return self.__historique
-    
+        return list(self.__historique)
+
+    @property
+    def fiche_id_max(self):
+        return self.__fiche_id_max
+
+    @property
+    def visiteur_id_max(self):
+        return self.__visiteur_id_max
+
     def ajout_file_attente(self, fiche: Fiche) -> None:
         """Ajoute l'élement a la file d'attente et à l'historique
                 PRE : aucune.
@@ -21,8 +42,10 @@ class RegistreFiches:
         """
         self.__file_attente.append(fiche)
         self.__historique.append(fiche)
-        
-        return None
+        if fiche.id > self.fiche_id_max:
+            self.__fiche_id_max = fiche.id
+        if fiche.visiteur.id > self.visiteur_id_max:
+            self.__visiteur_id_max = fiche.visiteur.id
 
     def retire_file_attente(self, fiche:Fiche) -> None:
         for fiche_file_attente in self.__file_attente:
@@ -31,14 +54,19 @@ class RegistreFiches:
                 return
         raise ValueError("Cette fiche n'existe pas")
 
-    def prochain_id(self):
-        """Retourne l'id le plus élevé de la file d'attente +1
+    def prochain_id_fiche(self):
+        """Retourne l'id le plus élevé de l'historique +1
                 PRE : aucune.
                 POST : L'id est renvoyé
         """ 
-        if not self.__file_attente:
-            return 1
-        return max(fiche.id for fiche in self.__file_attente) + 1
+        return self.fiche_id_max + 1
+    
+    def prochain_id_visiteur(self):
+            """Retourne l'id le plus élevé de l'historique +1
+                    PRE : aucune.
+                    POST : L'id est renvoyé
+            """ 
+            return self.visiteur_id_max + 1
 
     def trouver_visiteur(self, nom, prenom):
         """Retourne la fiche du visiteur dont le nom et le prénom sont données en paramètres
@@ -89,14 +117,14 @@ class RegistreFiches:
         nom = nom_visiteur.strip().title()
         prenom = prenom_visiteur.strip().title()
         fiches_trouvees = []
-        for fiche in self.__historique:
+        for fiche in self.historique:
             if fiche.visiteur.nom_visiteur == nom:
                 if fiche.visiteur.prenom_visiteur == prenom:
                     fiches_trouvees.append(fiche)
         return sorted(fiches_trouvees, key=lambda fiche: fiche.date_arrivee)
     
     def trouver_par_id(self, id_fiche: int) -> Fiche | None:
-        for fiche in self.__file_attente:
+        for fiche in self.historique:
             if fiche.id == id_fiche:
                 return fiche
         return None

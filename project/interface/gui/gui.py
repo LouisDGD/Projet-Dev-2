@@ -24,12 +24,12 @@ NOMS_COLONNES = ("id", "heure", "visiteur", "objet", "statut", "reparateur")
 TITRES_COLONNES = ("N°", "Heure", "Visiteur", "Objet", "Statut", "Réparateur")
 
 class Application:
-    def __init__(self, registre: RegistreFiches, types_objet: list[TypeObjet], reparateurs: list[Reparateur], id_depart: int, sauvegarde: Sauvegarde) -> None:
+    def __init__(self, registre: RegistreFiches, types_objet: list[TypeObjet], reparateurs: list[Reparateur], sauvegarde: Sauvegarde) -> None:
         self.registre = registre
         self.types_objet = types_objet
         self.reparateurs = reparateurs
         self.sauvegarde = sauvegarde
-        self.id = id_depart
+        self.id = self.registre.prochain_id_fiche()
         self.app = tk.Tk()
         self.app.title(TITRE)
         self.app.geometry(TAILLE_ECRAN)
@@ -57,7 +57,6 @@ class Application:
         self.barre.pack(side="right", fill="y")
         self.indicateurs = ttk.Label(self.app, anchor="w", text="")
         self.indicateurs.pack(fill="x", padx=20)
-        self.zone_erreur = ttk.Frame(self.app)
         self.zone_erreur = ttk.Frame(self.app)
         self.zone_erreur.pack(fill="x", padx=20, pady=5)
         self.zone_boutons = ttk.Frame(self.app)
@@ -98,7 +97,7 @@ class Application:
             self.message.config(text=f"La fiche numéro {form.fiche.id} a été créée.")
             self.tableau.see(str(form.fiche.id))
             self.tableau.selection_set(str(form.fiche.id))
-            self.id += 1
+            self.id = self.registre.prochain_id_fiche()
             
     def prendre_en_charge(self) -> None:
         FormulairePriseEnCharge(self.app, self.registre, self.tableau.selection(), self.sauvegarde)
@@ -119,8 +118,8 @@ class Application:
         if etat is None:
             return
         id_max_fiche, _, fiches = etat
-        self.registre = RegistreFiches(fiches, self.sauvegarde.get_fiches_sauvegarde_actuelle())
-        self.id = id_max_fiche + 1
+        self.registre = RegistreFiches(fiches)
+        self.id = self.registre.prochain_id_fiche()
         self.rafraichir_tab()
         self.message.config(text="La sauvegarde a été restaurée.")
 
@@ -167,4 +166,4 @@ if __name__ == "__main__":
     sauvegarde = Sauvegarde()
     sauvegarde.chargement()
     registre, types_objet, reparateurs = preparer()
-    Application(registre, types_objet, reparateurs, 4, sauvegarde)
+    Application(registre, types_objet, reparateurs, sauvegarde)

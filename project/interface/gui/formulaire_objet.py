@@ -68,10 +68,7 @@ class FormulaireObjet():
             visiteur = Visiteur(1, self.__nom.get(), self.__prenom.get(), self.__tel.get(), self.__email.get(), self.__est_accord.get(), datetime.now())
             fiche = Fiche(self.__id, visiteur, type_objet, self.__panne.get(), self.__marque.get() if self.__marque.get() else None, datetime.now())
             self.__registre.ajout_file_attente(fiche)
-        except ValueError as e:
-            self.__erreur.config(text=str(e))
-            return
-        except TypeError as e:
+        except (ValueError, TypeError) as e:
             self.__erreur.config(text=str(e))
             return
         self.__form.destroy()

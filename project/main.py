@@ -51,13 +51,10 @@ def main():
     etat_initial = demarrage.chargement()
 
     #liste_fiches = demarrage.get_fiches_sauvegarde_actuelle()
-    id_max_fiche = etat_initial[0] + 1
-    id_max_visiteur = etat_initial[1] + 1
-    registre = RegistreFiches(etat_initial[2], demarrage.get_fiches_sauvegarde_actuelle())
+    registre = RegistreFiches(demarrage.get_fiches_sauvegarde_actuelle())
     liste_reparateur = []
     liste_visiteur = []
-    liste_type_objet = [ # TODO : trouver si on la met en persistance et comment on les inclus. On devrait pouvoir en ajouter et en enlever dcp...
-        #Source repair café
+    liste_type_objet = [
         TypeObjet("vélo", 15.1),#Repris tel quel
         TypeObjet("meuble", 7.3),#Repris tel quel
         TypeObjet("petit électroménager", 4.3), #Electricals 3.0 kg + Mechanicals 5.6 kg
@@ -66,13 +63,13 @@ def main():
         TypeObjet("objets divers", 1.8), #Autres 2.4 kg
         ]
     liste_fiche = []
-    #id_max_fiche = initialister(liste_reparateur, liste_visiteur, liste_type_objet, liste_fiche, id_max_fiche)
+    #fiche_id_max = initialister(liste_reparateur, liste_visiteur, liste_type_objet, liste_fiche, fiche_id_max)
     #for fiche in liste_fiche:
         #registre.ajout_file_attente(fiche)
     while True:
         choix_interface = tui_simple.demander_texte("Voulez vous lancer le TUI ou le GUI ?\n Entrez GUI ou TUI")
         if choix_interface == "GUI":
-            gui.Application(registre, liste_type_objet, [], id_max_fiche, demarrage)
+            gui.Application(registre, liste_type_objet, [], demarrage)
             break
         elif choix_interface == "TUI":
             tui_simple.lancer()
@@ -92,19 +89,17 @@ def main():
                         liste_visiteur = registre.liste_visiteurs()
                         visiteur = tui_simple.choisir_visiteur(liste_visiteur)
                         if not visiteur:
-                            visiteur = Visiteur(id=id_max_visiteur, **tui_simple.demander_infos_creation_visiteur())
-                            id_max_visiteur += 1
+                            visiteur = Visiteur(id=registre.prochain_id_visiteur(), **tui_simple.demander_infos_creation_visiteur())
                         type_objet = tui_simple.choisir_type_objet(liste_type_objet)
                         panne = tui_simple.demander_panne()
                         marque = tui_simple.demander_marque()
                         fiche = Fiche(
-                            id=id_max_fiche,
+                            id=registre.prochain_id_fiche(),
                             visiteur=visiteur,
                             type_objet=type_objet,
                             description_panne=panne,
                             marque=marque,
                         )
-                        id_max_fiche += 1
                         registre.ajout_file_attente(fiche)
                         demarrage.sauver_fiche(fiche)
                         tui_simple.afficher_fiche_ajoutee(fiche)
@@ -158,8 +153,6 @@ def main():
                         try:
                             etat = demarrage.restauration(nom)
                             registre = RegistreFiches(etat[2])
-                            id_max_fiche = etat[0] + 1
-                            id_max_visiteur = etat[1] + 1
                             print(f"\nLa sauvegarde du {nom} a été restaurée.\n")
                         except ValueError as erreur:
                             print(f"\n{erreur}\n")
