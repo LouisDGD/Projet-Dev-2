@@ -59,6 +59,12 @@ class Fiche:
     def visiteur(self) -> Visiteur:
         return self.__visiteur
 
+    @visiteur.setter
+    def visiteur(self, visiteur : Visiteur):
+        if not isinstance(visiteur, Visiteur):
+            raise TypeError("Pas le type Visiteur")
+        self.__visiteur = visiteur
+
     @property
     def type_objet(self) -> TypeObjet:
         return self.__type_objet
@@ -90,6 +96,7 @@ class Fiche:
     @property
     def date_arrivee(self) -> datetime:
         return self.__date_arrivee
+
         
     def modifier_diagnostic(self, diagnostic: str) -> None:
         """Modifie l'attribut diagnostic de la fiche

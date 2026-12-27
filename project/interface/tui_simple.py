@@ -160,8 +160,6 @@ def get_infos_reparateur(reparateur: Reparateur) -> str:
     """return le reparateur donné en paramètre"""
     return f"{reparateur.prenom} {reparateur.nom}" if reparateur else "-"
 
-
-#TODO
 def choisir_fonctionnalites() -> str:
     CHOIX_AUTORISES = ("0", "1", "2", "3", "4", "5", "6", "7", "8")
     print("\nVoici la liste des fonctionnalités qui sont disponibles")
@@ -178,7 +176,6 @@ def afficher_indicateurs(indicateurs: dict[str, int]) -> None:
     print(f"  Objets réparés         : {indicateurs['repares']}")
     print(f"  Repartis sans solution : {indicateurs['non_reparables']}\n")
 
-#TODO
 def lancer() -> None:
     print("Bienvenue dans")
     print("REPAIR CAFÉ MANAGER : La Clé à Molette à Forest")
@@ -390,7 +387,7 @@ def afficher_visiteur_modifie(visiteur: Visiteur) -> None:
     """Confirme la modification du visiteur."""
     print(f"\nLe visiteur a bien été modifié : {get_infos_visiteur(visiteur)}\n")
 
-def afficher_separateur() -> str:
+def afficher_separateur() -> None:
     print("=" * LONGUEUR_FENETRE)
 
 

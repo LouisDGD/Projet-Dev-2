@@ -5,7 +5,6 @@ from domaine.enums import Etat, Resultat
 from domaine.type_objet import TypeObjet
 from domaine.reparateur import Reparateur
 
-
 class RegistreFiches:
 
     def __init__(self, fiches_totales: list[Fiche] | None = None):
@@ -71,21 +70,9 @@ class RegistreFiches:
                     POST : L'id est renvoyé
             """ 
             return self.visiteur_id_max + 1
-
-    def trouver_visiteur(self, nom, prenom):
-        """Retourne la fiche du visiteur dont le nom et le prénom sont données en paramètres
-                PRE : aucune.
-                POST : La fiche contenant le prénom et le nom donnés en paramètres est renvoyé
-        """ 
-        nom = nom.title()
-        prenom = prenom.title()
-        for fiche in self.__file_attente:
-            if fiche.visiteur.nom_visiteur == nom and fiche.visiteur.prenom_visiteur == prenom:
-                    return fiche.visiteur
-        return None
     
     def fiches_par_ordre_arrivee(self) -> list[Fiche]:
-        """Renvoie toutes les fiches, de la plus ancienne à la plus récente.
+        """Renvoie toutes les fiches de la session, de la plus ancienne à la plus récente.
         PRE : aucune.
         POST : renvoie une nouvelle liste contenant toutes les fiches de file_attente,
         triées par date_arrivee croissante.
@@ -128,7 +115,7 @@ class RegistreFiches:
         return sorted(fiches_trouvees, key=lambda fiche: fiche.date_arrivee)
     
     def trouver_par_id(self, id_fiche: int) -> Fiche | None:
-        for fiche in self.historique:
+        for fiche in self.__historique:
             if fiche.id == id_fiche:
                 return fiche
         return None
@@ -137,7 +124,7 @@ class RegistreFiches:
         """Renvoie tous les visiteurs présents dans les fiches, sans doublon, dans l'ordre de leur première visite."""
         visiteurs = []
         ids_deja_vus = []
-        for fiche in self.fiches_par_ordre_arrivee():
+        for fiche in self.__historique:
             if fiche.visiteur.id not in ids_deja_vus:
                 ids_deja_vus.append(fiche.visiteur.id)
                 visiteurs.append(fiche.visiteur)
@@ -146,10 +133,10 @@ class RegistreFiches:
     def fiches_du_visiteur(self, visiteur: Visiteur) -> list[Fiche]:
         """Renvoie toutes les fiches du visiteur donné (comparé par son id), de la plus ancienne à la plus récente."""
         fiches = []
-        for fiche in self.fiches_par_ordre_arrivee():
+        for fiche in self.__historique:
             if fiche.visiteur.id == visiteur.id:
                 fiches.append(fiche)
-        return fiches
+        return sorted(fiches, key=lambda f: f.date_arrivee)
 
     def indicateurs_session(self, jour: date) -> dict[str, int]:
         if not isinstance(jour, date) or isinstance(jour, datetime):
