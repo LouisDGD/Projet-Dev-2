@@ -317,9 +317,6 @@ def choisir_sauvegarde(sauvegardes: list[str]) -> str | None:
                 return nom
             return None
         print("Ce numéro ne correspond à aucune sauvegarde.")
-def afficher_erreur(erreur: Exception) -> None:
-    """Affiche le message d'une erreur."""
-    print(f"\n{erreur}\n")
 
 def choisir_visiteur_existant(visiteurs: list[Visiteur]) -> Visiteur | None:
     """Affiche les visiteurs et demande d'en choisir un par son id. Renvoie None si l'utilisateur annule."""
