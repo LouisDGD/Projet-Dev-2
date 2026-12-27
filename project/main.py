@@ -67,7 +67,7 @@ def main():
     #for fiche in liste_fiche:
         #registre.ajout_file_attente(fiche)
     while True:
-        choix_interface = tui_simple.demander_texte("Voulez vous lancer le TUI ou le GUI ?\n Entrez GUI ou TUI")
+        choix_interface = tui_simple.demander_texte("Voulez vous lancer le TUI ou le GUI ?\n Entrez GUI ou TUI").upper()
         if choix_interface == "GUI":
             gui.Application(registre, liste_type_objet, [], demarrage)
             break
@@ -85,7 +85,7 @@ def main():
                         #quitter la boucle
                         return
                 #F-01
-                    case "1": #F-01 A remplacer plus tard dans le domaine par une unique methode qui contient toutes les méthodes suivantes
+                    case "1": 
                         liste_visiteur = registre.liste_visiteurs()
                         visiteur = tui_simple.choisir_visiteur(liste_visiteur)
                         if not visiteur:

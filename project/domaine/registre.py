@@ -39,10 +39,18 @@ class RegistreFiches:
                 PRE : aucune.
                 POST : L'élément est ajouté a file_attente[] et à historique[].
                 exception : ValueError si l'id de la fiche existe déjà dans une fiche.
+                            ValueError si le visiteur a déjà 2 objets dans la file d'attente.
         """
         for f in self.__historique:
             if f.id == fiche.id:
                 raise ValueError("L'id de la fiche existe déjà.")
+        compteur_objet = 0
+        for f in self.__file_attente:
+            if f.visiteur.id == fiche.visiteur.id:
+                compteur_objet += 1
+            if compteur_objet == 2:
+                raise ValueError("Le visiteur a déjà deux objets dans la file attente, cloturer ou réparer en un.")
+    
         self.__file_attente.append(fiche)
         self.__historique.append(fiche)
         if fiche.id > self.fiche_id_max:
@@ -75,11 +83,23 @@ class RegistreFiches:
         """Renvoie toutes les fiches de la session, de la plus ancienne à la plus récente.
         PRE : aucune.
         POST : renvoie une nouvelle liste contenant toutes les fiches de file_attente,
-        triées par date_arrivee croissante.
+        triées par date_arrivee croissante mais si le visiteur a déjà une fiche dans la file d'attente, sa deuxieme fiche est mise à la fin de la liste. S'il y a plusieurs visiteurs avec deux fiches, elles sont classées par ordre d'arrivee.
         Renvoie une liste vide si file_attente est vide.
         Ne modifie rien
         """
-        return sorted(self.__file_attente, key=lambda fiche: fiche.date_arrivee)
+        triees = sorted(self.__file_attente, key=lambda fiche: fiche.date_arrivee)
+        deja_vus = []
+        premieres = []
+        deuxiemes = []
+
+        for f in triees:
+            if f.visiteur.id not in deja_vus:
+                deja_vus.append(f.visiteur.id)
+                premieres.append(f)
+            else:
+                deuxiemes.append(f)
+
+        return premieres + deuxiemes
 
     def rappel_a_suivre(self) -> list[Fiche]:
         """Renvoie la liste des fiches qui ont le résultat Resultat.A_SUIVRE

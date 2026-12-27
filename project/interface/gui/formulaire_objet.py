@@ -28,6 +28,13 @@ class FormulaireObjet():
         self.__zone_form.pack()
 
     def creer_formulaire(self) -> None:
+        self.__visiteurs = self.__registre.liste_visiteurs()
+        options_visiteurs = ["Nouveau visiteur"]
+        for v in self.__visiteurs:
+            options_visiteurs.append(f"{v.id} - {v.nom_visiteur} {v.prenom_visiteur}")
+        self.__combo_visiteur = self.creer_liste("Visiteur", options_visiteurs)
+        self.__combo_visiteur.current(0)
+        self.__combo_visiteur.bind("<<ComboboxSelected>>", lambda e : self.changement_visiteur())
         self.__nom = self.creer_champ("Nom")
         self.__prenom = self.creer_champ("Prénom")
         self.__est_accord = tk.BooleanVar(value=False)
@@ -45,6 +52,17 @@ class FormulaireObjet():
         self.__erreur.pack(padx=self.__padx)
         ttk.Button(self.__form, text="Enregistrer", command=self.enregistrer).pack(padx=self.__padx)
 
+    def changement_visiteur(self) -> None:
+        if self.__combo_visiteur.current() == 0:
+            etat = "normal"
+        else:
+            etat = "disabled"
+        self.__nom.config(state=etat)
+        self.__prenom.config(state=etat)
+        self.__tel.config(state=etat)
+        self.__email.config(state=etat)
+        self.__accord.config(state=etat)
+
     def activer_clavier(self) -> None:
         self.__form.bind("<Escape>", lambda e: self.__form.destroy())
         self.__form.bind("<Return>", lambda event: self.enregistrer())
@@ -61,7 +79,10 @@ class FormulaireObjet():
             if type_objet is None:
                 self.__erreur.config(text="Choisissez un type d'objet.")
                 return
-            visiteur = Visiteur(self.__registre.prochain_id_visiteur(), self.__nom.get(), self.__prenom.get(), self.__tel.get(), self.__email.get(), self.__est_accord.get(), datetime.now())
+            if self.__combo_visiteur.current() == 0:
+                visiteur = Visiteur(self.__registre.prochain_id_visiteur(), self.__nom.get(), self.__prenom.get(), self.__tel.get(), self.__email.get(), self.__est_accord.get(), datetime.now())
+            else:
+                visiteur = self.__visiteurs[self.__combo_visiteur.current() - 1]
             fiche = Fiche(self.__registre.prochain_id_fiche(), visiteur, type_objet, self.__panne.get(), self.__marque.get() if self.__marque.get() else None, datetime.now())
             self.__registre.ajout_file_attente(fiche)
         except (ValueError, TypeError) as e:
