@@ -12,12 +12,12 @@ from domaine.reparateur import Reparateur
 AUJOURDHUI = datetime(2026, 12, 3, 12, 0)
 
 def nouvelleFiche(resultat: Resultat | None = None) -> Fiche:
-    return Fiche(1, Visiteur(1, "Derick", "Maxime"), TypeObjet("Grille-pain", 1.5),
+    return Fiche(1, "objet", Visiteur(1, "Derick", "Maxime"), TypeObjet("Grille-pain", 1.5),
                  "Ne chauffe plus", resultat=resultat)
 
 def ficheVenueIlYa(jours: int, idVisiteur: int = 1, accord: bool = True) -> Fiche:
     visiteur = Visiteur(idVisiteur, "Derick", "Maxime", "0470000000", "m@d.be", accord)
-    return Fiche(idVisiteur, visiteur, TypeObjet("Lampe", 0.8), "Ne s'allume plus",
+    return Fiche(idVisiteur, "objet", visiteur, TypeObjet("Lampe", 0.8), "Ne s'allume plus",
                  date_arrivee=AUJOURDHUI - timedelta(days=jours))
 
 

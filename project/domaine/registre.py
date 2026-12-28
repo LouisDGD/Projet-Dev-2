@@ -125,7 +125,7 @@ class RegistreFiches:
                     return fiche.visiteur
         return None
 
-    def trouver_fiche(self, nom_visiteur: str, prenom_visiteur: str) -> list[Fiche]:
+    def trouver_fiches(self, nom_visiteur: str, prenom_visiteur: str) -> list[Fiche]:
         """Renvoie toutes les fiches du visiteur dont le nom et le prénom sont donnés
         PRE : aucune.
         POST : renvoie une liste de fiches triée par ordre chronologique, dont le visiteur

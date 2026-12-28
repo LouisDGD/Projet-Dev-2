@@ -44,7 +44,7 @@ class RechercherFiche:
             self.__message.config(text="Remplissez le nom et le prénom.")
             return
 
-        trouvees = self.__registre.trouver_fiche(nom, prenom)
+        trouvees = self.__registre.trouver_fiches(nom, prenom)
         if self.__a_suivre.get():
             trouvees = RegistreFiches(trouvees).rappel_a_suivre()
 

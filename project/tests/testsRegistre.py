@@ -65,48 +65,48 @@ class TestRappelASuivre(unittest.TestCase):
 class TestTrouverFiche(unittest.TestCase):
 
     def test_file_vide(self) -> None:
-        self.assertEqual(RegistreFiches().trouver_fiche("Derick", "Maxime"), [])
+        self.assertEqual(RegistreFiches().trouver_fiches("Derick", "Maxime"), [])
 
     def test_visiteur_trouve(self) -> None:
         registre, f1 = creer_registre_de_base()
-        self.assertEqual(registre.trouver_fiche("Derick", "Maxime"), [f1])
+        self.assertEqual(registre.trouver_fiches("Derick", "Maxime"), [f1])
 
     def test_insensible_casse(self) -> None:
         registre, f1 = creer_registre_de_base()
-        self.assertEqual(registre.trouver_fiche("Derick", "MAXIME"), [f1])
+        self.assertEqual(registre.trouver_fiches("Derick", "MAXIME"), [f1])
 
     def test_insensible_espace(self) -> None:
         registre, f1 = creer_registre_de_base()
-        self.assertEqual(registre.trouver_fiche(" Derick", "Maxime"), [f1])
+        self.assertEqual(registre.trouver_fiches(" Derick", "Maxime"), [f1])
 
     def test_meme_nom_prenom_different(self) -> None:
         registre, _ = creer_registre_de_base()
-        self.assertEqual(registre.trouver_fiche("Derick", "Xavier"), [])
+        self.assertEqual(registre.trouver_fiches("Derick", "Xavier"), [])
 
     def test_visiteur_inconnu(self) -> None:
         registre, _ = creer_registre_de_base()
-        self.assertEqual(registre.trouver_fiche("Thiel", "Valentin"), [])
+        self.assertEqual(registre.trouver_fiches("Thiel", "Valentin"), [])
 
     def test_meme_prenom_nom_different(self) -> None:
         f1 = creer_fiche(creer_visiteur("Derick", "Maxime"), datetime.datetime(2026, 11, 14))
         f2 = creer_fiche(creer_visiteur("Dubruille", "Maxime"), datetime.datetime(2022, 1, 1))
         registre = RegistreFiches([f1, f2])
-        self.assertEqual(registre.trouver_fiche("Derick", "Maxime"), [f1])
+        self.assertEqual(registre.trouver_fiches("Derick", "Maxime"), [f1])
 
     def test_nom_prenom_inverse(self) -> None:
         f1 = creer_fiche(creer_visiteur("Derick", "Maxime"), datetime.datetime(2026, 11, 14))
         registre = RegistreFiches([f1])
-        self.assertEqual(registre.trouver_fiche("Maxime", "Derick"), [])
+        self.assertEqual(registre.trouver_fiches("Maxime", "Derick"), [])
 
     def test_nom_vide(self) -> None:
         f1 = creer_fiche(creer_visiteur("Derick", "Maxime"), datetime.datetime(2026, 11, 14))
         registre = RegistreFiches([f1])
-        self.assertEqual(registre.trouver_fiche("", "Maxime"), [])
+        self.assertEqual(registre.trouver_fiches("", "Maxime"), [])
 
     def test_prenom_vide(self) -> None:
         f1 = creer_fiche(creer_visiteur("Derick", "Maxime"), datetime.datetime(2026, 11, 14))
         registre = RegistreFiches([f1])
-        self.assertEqual(registre.trouver_fiche("Derick", ""), [])
+        self.assertEqual(registre.trouver_fiches("Derick", ""), [])
 
     def test_plusieurs_fiches_triees(self) -> None:
         visiteur = creer_visiteur("Derick", "Maxime")
@@ -114,7 +114,7 @@ class TestTrouverFiche(unittest.TestCase):
         f2 = creer_fiche(visiteur, datetime.datetime(2022, 1, 1))
         f3 = creer_fiche(visiteur, datetime.datetime(2024, 6, 1))
         registre = RegistreFiches([f1, f2, f3])
-        self.assertEqual(registre.trouver_fiche("Derick", "Maxime"), [f2, f3, f1])
+        self.assertEqual(registre.trouver_fiches("Derick", "Maxime"), [f2, f3, f1])
 
 
 class TestTrouverParId(unittest.TestCase):
