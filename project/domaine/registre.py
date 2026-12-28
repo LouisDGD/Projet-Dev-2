@@ -112,6 +112,18 @@ class RegistreFiches:
             if fiche.resultat == Resultat.A_SUIVRE:
                 liste_a_suivre.append(fiche)
         return sorted(liste_a_suivre, key=lambda fiche: fiche.date_arrivee)
+    
+    def trouver_visiteur(self, nom, prenom):
+        """Retourne la fiche du visiteur dont le nom et le prénom sont données en paramètres
+                PRE : aucune.
+                POST : La fiche contenant le prénom et le nom donnés en paramètres est renvoyé
+        """ 
+        nom = nom.title()
+        prenom = prenom.title()
+        for fiche in self.__file_attente:
+            if fiche.visiteur.nom_visiteur == nom and fiche.visiteur.prenom_visiteur == prenom:
+                    return fiche.visiteur
+        return None
 
     def trouver_fiche(self, nom_visiteur: str, prenom_visiteur: str) -> list[Fiche]:
         """Renvoie toutes les fiches du visiteur dont le nom et le prénom sont donnés
