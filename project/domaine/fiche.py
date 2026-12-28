@@ -133,17 +133,18 @@ class Fiche:
         return (f"Fiche id={self.id}\nobjet={self.nom_objet}\nvisiteur={self.visiteur}\ntype={self.type_objet}\netat={self.etat}\nreparateur={self.reparateur}\nresultat={self.resultat}\ndiagnostic={self.diagnostic}\n")
 
     def modifier_resultat(self, resultat: Resultat) -> None:
-        """Modifie le resultat F-03 et passe l'état de l'intervention de cette session à terminé
+        """Enregistre le résultat d'une réparation sur la fiche en lien avec F-03 et RM-02 et fait passer l'état de cette dernière à Etat.TERMINE si un réparateur est assigné à la fiche, un diagnostic est présent, que le resultat correspond à l'un des trois états possibles de Resultat (REPARE, NON_REPARABLE, A_SUIVRE) et que la fiche n'ai pas Etat.TERMINE.
         PRE : aucune.
         POST : la fiche contient un resultat qui correspond à l'un des membres.
         L'attribut état devient Etat.TERMINE
         Les autres attributs sont inchangés.
         Ne renvoie rien.
         Exceptions :
-             TypeError si le resultat n'est pas un membre de Resultat
+             TypeError si le resultat n'est pas un des enums possible de Resultat
              ValueError si la fiche n'a pas de réparateur assigné
              ValueError si la fiche n'a pas de diagnostic
              ValueError si le resultat est deja Resultat.REPARE
+             ValueError si le param resultat est le meme que le resultat enregistré
         Dans ces cas, resultat et état ne sont pas changés
         """
         if not self.reparateur:

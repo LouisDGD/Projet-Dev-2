@@ -100,12 +100,12 @@ class RegistreFiches:
                 deuxiemes.append(f)
         return premieres + deuxiemes
 
-    def rappel_a_suivre(self) -> list[Fiche]:
+    def fiches_a_suivre(self) -> list[Fiche]:
         """Renvoie la liste des fiches qui ont le résultat Resultat.A_SUIVRE
         PRE : aucune.
-        POST : renvoie une liste de fiches trié par odre chronologique qui ont l'attribut résultat Resultat.A_SUIVRE
+        POST : renvoie une liste de fiches trié par ordre chronologique qui ont l'attribut résultat Resultat.A_SUIVRE
         Renvoie une liste vide si aucune fiche ne correspond.
-        Ne modifie rien
+        Ne modifie rien.
         """
         liste_a_suivre = []
         for fiche in self.__file_attente:
@@ -152,7 +152,13 @@ class RegistreFiches:
         return None
     
     def liste_visiteurs(self) -> list[Visiteur]:
-        """Renvoie tous les visiteurs présents dans les fiches, sans doublon, dans l'ordre de leur première visite."""
+        """
+        PRE : aucune.
+        POST : renvoie une liste de visiteur contenant chaque visiteur référencé dans l'historique du registre sans doublon de visiteur sur base du visiteur.id dans l'ordre de la première apparition dans l'historique. Renvoie [] si l'historique est vide.
+        Ne modifie rien
+        Exceptions :
+             Aucune
+        """
         visiteurs = []
         ids_deja_vus = []
         for fiche in self.__historique:
