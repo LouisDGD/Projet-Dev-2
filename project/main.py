@@ -94,6 +94,7 @@ def main():
                         nom_objet = tui_simple.demander_nom_objet()
                         if not visiteur:
                             visiteur = Visiteur(id=registre.prochain_id_visiteur(), **tui_simple.demander_infos_creation_visiteur())
+                        nom_objet = tui_simple.demander_nom_objet()
                         type_objet = tui_simple.choisir_type_objet(liste_type_objet)
                         panne = tui_simple.demander_panne()
                         marque = tui_simple.demander_marque()
