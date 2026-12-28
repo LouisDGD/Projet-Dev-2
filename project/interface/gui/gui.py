@@ -20,8 +20,8 @@ POLICE = "Segoe UI"
 TAILLE_POLICE = 14
 TITRE = "Repair Café Manager - La Clé à Molette"
 TAILLE_ECRAN = "1366x768"
-NOMS_COLONNES = ("id", "heure", "visiteur", "objet", "statut", "reparateur")
-TITRES_COLONNES = ("N°", "Heure", "Visiteur", "Objet", "Statut", "Réparateur")
+NOMS_COLONNES = ("id", "nom_objet", "heure", "visiteur", "categorie", "statut", "reparateur")
+TITRES_COLONNES = ("N°","Nom", "Heure", "Visiteur", "Catégorie", "Statut", "Réparateur")
 
 class Application:
     def __init__(self, registre: RegistreFiches, types_objet: list[TypeObjet], reparateurs: list[Reparateur], sauvegarde: Sauvegarde) -> None:
@@ -84,7 +84,7 @@ class Application:
         fiches = self.registre.fiches_par_ordre_arrivee()
         for f in fiches:
             self.tableau.insert("", "end", str(f.id), values=(
-                f.id, f"{f.date_arrivee:%d/%m/%y à %H:%M}", f.visiteur.identite,
+                f.id, f.nom_objet, f"{f.date_arrivee:%d/%m/%y à %H:%M}", f.visiteur.identite,
                 f.type_objet.categorie, f.etat.value, f.reparateur.identite if f.reparateur else "Pas attribué"))
         chiffres = self.registre.indicateurs_session(datetime.now().date())
         self.indicateurs.config(text=f"Session du jour : {chiffres['arrives']} objet(s) arrivé(s), {chiffres['repares']} réparé(s), {chiffres['non_reparables']} reparti(s) sans solution")
@@ -125,7 +125,7 @@ class Application:
             tableau.pack(side="left", fill="both", expand=True)
             barre.pack(side="right", fill="y")
             for f in fiches:
-                tableau.insert("", "end", values=(f.id, f"{f.date_arrivee:%d/%m/%y à %H:%M}", f.visiteur.identite,
+                tableau.insert("", "end", values=(f.id, f.nom_objet, f"{f.date_arrivee:%d/%m/%y à %H:%M}", f.visiteur.identite,
                         f.type_objet.categorie, f.etat.value, f.reparateur.identite if f.reparateur else "Pas attribué")
                 )
             ttk.Button(fenetre, text="Fermer", command=fenetre.destroy).pack(pady=(0, 12))
@@ -174,9 +174,9 @@ if __name__ == "__main__":
         ]
 
         registre = RegistreFiches()
-        registre.ajout_file_attente(Fiche(1, visiteurs[0], types_objet[0], "cassé"))
-        registre.ajout_file_attente(Fiche(2, visiteurs[1], types_objet[1], "Écran noir au démarrage"))
-        registre.ajout_file_attente(Fiche(3, visiteurs[2], types_objet[2], "Le moteur ne tourne plus", "Ninja"))
+        registre.ajout_file_attente(Fiche(1, "objet truc", visiteurs[0], types_objet[0], "cassé"))
+        registre.ajout_file_attente(Fiche(2, "objet machin", visiteurs[1], types_objet[1], "Écran noir au démarrage"))
+        registre.ajout_file_attente(Fiche(3, "objet track", visiteurs[2], types_objet[2], "Le moteur ne tourne plus", "Ninja"))
         fiches = registre.fiches_par_ordre_arrivee()
         fiches[1].prendre_en_charge(reparateurs[1])
         fiches[2].prendre_en_charge(reparateurs[2])

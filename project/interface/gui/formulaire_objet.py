@@ -28,6 +28,7 @@ class FormulaireObjet():
         self.__zone_form.pack()
 
     def creer_formulaire(self) -> None:
+        self.__nom_objet = self.creer_champ("Nom de l'objet")
         self.__visiteurs = self.__registre.liste_visiteurs()
         options_visiteurs = ["Nouveau visiteur"]
         for v in self.__visiteurs:
@@ -43,7 +44,10 @@ class FormulaireObjet():
             text="Est-ce que le client veut partager ses informations personnelles ?",
             variable=self.__est_accord,
             command=self.changement_accord,
-            font=("Segoe UI", 14, "bold")
+            font=("Segoe UI", 14, "bold"),
+            wraplength=350,
+            justify="left",
+            anchor="w"
             )
         self.__accord.pack(padx=self.__padx, pady=5)
         self.__tel = self.creer_champ("Numéro de téléphone")
@@ -107,7 +111,7 @@ class FormulaireObjet():
                 visiteur = Visiteur(self.__registre.prochain_id_visiteur(), self.__nom.get(), self.__prenom.get(), self.__tel.get(), self.__email.get(), self.__est_accord.get(), datetime.now())
             else:
                 visiteur = self.__visiteurs[self.__combo_visiteur.current() - 1]
-            fiche = Fiche(self.__registre.prochain_id_fiche(), visiteur, type_objet, self.__panne.get(), self.__marque.get() if self.__marque.get() else None, datetime.now())
+            fiche = Fiche(self.__registre.prochain_id_fiche(),self.__nom_objet.get(), visiteur, type_objet, self.__panne.get(), self.__marque.get() if self.__marque.get() else None, datetime.now())
         except (ValueError, TypeError) as e:
             self.__erreur.config(text=str(e))
             return

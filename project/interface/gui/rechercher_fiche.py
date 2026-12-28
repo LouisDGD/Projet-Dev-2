@@ -2,8 +2,8 @@ import tkinter as tk
 from tkinter import ttk
 from domaine.registre import RegistreFiches
 
-COLONNES = ("id", "date", "objet", "statut", "resultat")
-TITRES = ("N°", "Date", "Objet", "Statut", "Résultat")
+COLONNES = ("id", "date", "nom_objet", "categorie", "statut", "resultat")
+TITRES = ("N°", "Date","Nom", "Catégorie", "Statut", "Résultat")
 
 
 class RechercherFiche:
@@ -51,7 +51,7 @@ class RechercherFiche:
         self.__tableau.delete(*self.__tableau.get_children())
         for f in trouvees:
             self.__tableau.insert("", "end", values=(
-                f.id, f"{f.date_arrivee:%d/%m/%y}", f.type_objet.categorie,
+                f.id, f"{f.date_arrivee:%d/%m/%y}", f.nom_objet, f.type_objet.categorie,
                 f.etat.value, f.resultat.value if f.resultat else "-"))
 
         if trouvees:

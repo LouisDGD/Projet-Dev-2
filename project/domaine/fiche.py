@@ -5,7 +5,7 @@ from domaine.reparateur import Reparateur
 from datetime import datetime
 
 class Fiche:
-    def __init__(self, id: int, visiteur: Visiteur, type_objet: TypeObjet, description_panne: str, marque: str | None = None, date_arrivee: datetime | None = None, reparateur: Reparateur | None = None, etat: Etat = Etat.EN_ATTENTE, resultat: Resultat | None = None, diagnostic: str | None = None) -> None:
+    def __init__(self, id: int, nom_objet: str, visiteur: Visiteur, type_objet: TypeObjet, description_panne: str, marque: str | None = None, date_arrivee: datetime | None = None, reparateur: Reparateur | None = None, etat: Etat = Etat.EN_ATTENTE, resultat: Resultat | None = None, diagnostic: str | None = None) -> None:
         if not isinstance(id, int) or isinstance(id, bool):
             raise TypeError("L'id doit être un entier")
         if id < 1:
@@ -14,6 +14,11 @@ class Fiche:
             raise TypeError("Pas le type Visiteur")
         if not isinstance(type_objet, TypeObjet):
             raise TypeError("Pas le type TypeObjet")
+        if not isinstance(nom_objet, str):
+            raise TypeError("Le nom de l'objet doit être un texte")
+        nom_objet = nom_objet.strip()
+        if not nom_objet:
+            raise ValueError("Le nom de l'objet est obligatoire.")
         if not isinstance(description_panne, str):
             raise TypeError("La description doit être un texte")
         description_panne = description_panne.strip()
@@ -24,7 +29,7 @@ class Fiche:
                 raise TypeError("La marque doit être un texte")
             marque = marque.strip()
             if not marque:
-                raise ValueError("La marque de la panne est vide.")
+                raise ValueError("La marque de l'objet est vide.")
         if date_arrivee is not None and not isinstance(date_arrivee, datetime):
             raise TypeError("La date d'arrivée n'est pas une date")
         if reparateur is not None and not isinstance(reparateur, Reparateur):
@@ -41,6 +46,7 @@ class Fiche:
                 raise ValueError("Le diagnostic de la panne est obligatoire.")
         
         self.__id = id
+        self.__nom_objet = nom_objet
         self.__visiteur = visiteur
         self.__type_objet = type_objet
         self.__description_panne = description_panne
@@ -54,6 +60,10 @@ class Fiche:
     @property
     def id(self) -> int:
         return self.__id
+
+    @property
+    def nom_objet(self) -> str:
+        return self.__nom_objet
 
     @property
     def visiteur(self) -> Visiteur:
@@ -120,7 +130,7 @@ class Fiche:
         self.__diagnostic = diagnostic
 
     def __str__(self) -> str:
-        return (f"Fiche id={self.id}\nvisiteur={self.visiteur}\ntype={self.type_objet}\netat={self.etat}\nreparateur={self.reparateur}\nresultat={self.resultat}\ndiagnostic={self.diagnostic}\n")
+        return (f"Fiche id={self.id}\nobjet={self.nom_objet}\nvisiteur={self.visiteur}\ntype={self.type_objet}\netat={self.etat}\nreparateur={self.reparateur}\nresultat={self.resultat}\ndiagnostic={self.diagnostic}\n")
 
     def modifier_resultat(self, resultat: Resultat) -> None:
         """Modifie le resultat F-03 et passe l'état de l'intervention de cette session à terminé
@@ -171,7 +181,7 @@ class Fiche:
         self.__etat = Etat.EN_COURS
 
 if __name__ == "__main__":
-    test = Fiche(1, Visiteur(1, "Jean", "Dean", "", "", False), TypeObjet("cookie maker", 4.3),
+    test = Fiche(1, "machine à faire des cookies", Visiteur(1, "Jean", "Dean", "", "", False), TypeObjet("cookie maker", 4.3),
              "Fonctionne plus")
     print(test)
     test.modifier_resultat(Resultat.A_SUIVRE)

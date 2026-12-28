@@ -59,15 +59,16 @@ class GestionVisiteurs:
             texte = "Pas d'accord pour garder ses coordonnées."
         ttk.Label(fenetre, text=texte).pack(padx=10, pady=5)
 
-        tableau = ttk.Treeview(fenetre, columns=("id", "objet", "statut"), show="headings")
+        tableau = ttk.Treeview(fenetre, columns=("id", "nom", "categorie", "statut"), show="headings")
         tableau.heading("id", text="N°")
-        tableau.heading("objet", text="Objet")
+        tableau.heading("nom", text="Nom de l'objet")
+        tableau.heading("categorie", text="Catégorie")
         tableau.heading("statut", text="Statut")
         tableau.pack(padx=10, pady=10)
 
         for f in self.__fiches:
             if f.visiteur.id == visiteur.id:
-                tableau.insert("", "end", values=(f.id, f.type_objet.categorie, f.etat.value))
+                tableau.insert("", "end", values=(f.id, f.nom_objet, f.type_objet.categorie, f.etat.value))
 
         fenetre.grab_set()
 
