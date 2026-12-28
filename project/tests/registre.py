@@ -16,7 +16,7 @@ def creer_fiche(visiteur=None, date_arrivee=datetime.datetime(2025, 10, 16, 14, 
     if visiteur is None:
         visiteur = creer_visiteur()
     type_objet = TypeObjet("Grilleur", 1.5)
-    return Fiche(1, visiteur, type_objet, "cassé", None, date_arrivee, reparateur, Etat.EN_ATTENTE, resultat, None)
+    return Fiche(1, "grill", visiteur, type_objet, "cassé", None, date_arrivee, reparateur, Etat.EN_ATTENTE, resultat, None)
 
 
 def creer_fiche_avec_reparateur(resultat, date_arrivee=datetime.datetime(2025, 10, 16, 14, 31)) -> Fiche:
@@ -30,7 +30,7 @@ def creer_registre_de_base() -> tuple[RegistreFiches, Fiche]:
     f3 = creer_fiche(creer_visiteur("Kabasele", "Greg"), datetime.datetime(2024, 6, 1))
     return RegistreFiches([f1, f2, f3]), f1
 
-
+#TODO: GIGI a corriger
 class TestRappelASuivre(unittest.TestCase):
 
     def test_liste_vide(self) -> None:
@@ -61,7 +61,7 @@ class TestRappelASuivre(unittest.TestCase):
         registre = RegistreFiches([f1])
         self.assertEqual(registre.rappel_a_suivre(), [f1])
 
-
+#TODO Gigi a corriger
 class TestTrouverFiche(unittest.TestCase):
 
     def test_file_vide(self) -> None:
