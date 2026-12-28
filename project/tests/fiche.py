@@ -12,7 +12,7 @@ class TestModifierDiagnostic(unittest.TestCase):
         visiteur = Visiteur(1, "Derick", "Maxime", None, None, False, datetime.datetime(2025, 10, 16, 14, 30))
         type_objet = TypeObjet("Grilleur", 1.5)
         reparateur = Reparateur("Thiel", "Valentin", "Grilleur")
-        return Fiche(1, visiteur, type_objet, "cassé", None, datetime.datetime(2025, 10, 16, 14, 31), reparateur, Etat.EN_ATTENTE, None, diagnostique)
+        return Fiche(1, "grill", visiteur, type_objet, "cassé", None, datetime.datetime(2025, 10, 16, 14, 31), reparateur, Etat.EN_ATTENTE, None, diagnostique)
 
     def test_modifier_fiche_vide(self) -> None:
         f_test = self.creer_fiche(None)

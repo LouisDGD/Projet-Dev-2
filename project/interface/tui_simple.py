@@ -8,7 +8,7 @@ from data.sauvegarde import Sauvegarde
 from datetime import datetime
 
 FORMAT_HORODATAGE = "%d/%m/%Y %H:%M:%S"
-LONGUEUR_FENETRE = 90
+LONGUEUR_FENETRE = 130
 TITRES_MENUS = {
     "1": "ENREGISTRER UN OBJET",
     "2": "PRENDRE EN CHARGE",
@@ -100,13 +100,13 @@ def afficher_infos_fiche_reparateur(fiche: Fiche) -> None:
     diagnostic = " - "
     if fiche.diagnostic:
             diagnostic = fiche.diagnostic
-    print(f"{fiche.id:>6} | {fiche.date_arrivee:%H:%M} | {get_infos_visiteur(fiche.visiteur):<17.17} | "
+    print(f"{fiche.id:>6} | {fiche.date_arrivee:%H:%M} | {fiche.nom_objet:<12.12} | {get_infos_visiteur(fiche.visiteur):<17.17} | "
         f"{fiche.type_objet.categorie:<12.12} | {fiche.description_panne:<15.15} | {diagnostic:<15.15} | {fiche.etat.value:<8.8} | {resultat:<8.8} | {get_infos_reparateur(fiche.reparateur):<17.17}")
 
 def afficher_tableau_listes_reparateur(fiches: list[Fiche]) -> None:
     """Affiche la fiche avec le diag et le résultat"""
     print("\n")
-    print(f"{'N°':^6} | {'Heure':^5} | {'Visiteur':^17} | {'Objet':^12} | {'Panne':^15} | {'diagnostic':^15} | {'Statut':^8} | {'État':^8} | {'Réparateur':^17}")
+    print(f"{'N°':^6} | {'Heure':^5} | {'Nom Objet':<12.12} | {'Visiteur':^17} | {'Catégorie':^12} | {'Panne':^15} | {'diagnostic':^15} | {'Statut':^8} | {'État':^8} | {'Réparateur':^17}")
     print("-" * 130)
     for f in fiches:
         afficher_infos_fiche_reparateur(f)
@@ -133,7 +133,7 @@ def choisir_fiche_reparateur(fiches: list[Fiche], message: str) -> Fiche | None:
 def afficher_tableau_listes(fiches: list[Fiche]) -> None:
     """affiche un tableau affichant les listes une à une"""
     print("\n")
-    print(f"{'N°':^6} | {'Heure':^5} | {'Visiteur':^17} | {'Objet':^20} | {'Statut':^12} | {'Réparateur':^17}")
+    print(f"{'N°':^6} | {'Heure':^5} | {'Nom Objet':^12} | {'Visiteur':^17} | {'Catégorie':^20} | {'Statut':^12} | {'Réparateur':^17}")
     print("-" * LONGUEUR_FENETRE)
     for f in fiches:
         afficher_infos_fiche(f)
@@ -141,7 +141,7 @@ def afficher_tableau_listes(fiches: list[Fiche]) -> None:
 
 def afficher_infos_fiche(fiche: Fiche) -> None:
     """print la fiche donné en paramètre"""
-    print(f"{fiche.id:>6} | {fiche.date_arrivee:%H:%M} | {get_infos_visiteur(fiche.visiteur):<17.17} | "
+    print(f"{fiche.id:>6} | {fiche.date_arrivee:%H:%M} | {fiche.nom_objet:<12.12} | {get_infos_visiteur(fiche.visiteur):<17.17} | "
             f"{fiche.type_objet.categorie:<20.20} | {fiche.etat.value:<12.12} | {get_infos_reparateur(fiche.reparateur):<17.17}")
 
 def get_infos_visiteur(visiteur: Visiteur) -> str:
@@ -300,6 +300,18 @@ def demander_panne() -> str:
         print("La description de la panne a été ajoutée.\n")
         return panne
 
+def demander_nom_objet() -> str:
+    "Demande le nom de l'objet, obligatoire et non vide"
+    while True:
+        nom = demander_texte("Veuillez écrire le nom de l'objet.").strip()
+        reponse = input(f"Vous avez écrit :\n {nom}\n Entrez [Y] si vous êtes d'accord avec votre entrée.\n Entrez [N] si vous voulez recommencer\n >> ").strip().lower()
+        if reponse == "n":
+            continue
+        if reponse == "y":
+            print("Le nom de l'objet a été ajouté.\n")
+            return nom
+        print("Réponse invalide : entrez [Y] ou [N].")
+
 def demander_marque() -> str | None:
     """Demande la marque de l'objet, puis une confirmation.
     """
@@ -451,6 +463,7 @@ if __name__ == "__main__":
             reparateur = liste_reparateur[i_reparateur] if i_reparateur is not None else None
             liste_fiche.append(Fiche(
                 id=id_fiche,
+                nom_objet="Nom de l'objet",
                 visiteur=liste_visiteur[i_visiteur],
                 type_objet=liste_type_objet[i_type],
                 description_panne=description,

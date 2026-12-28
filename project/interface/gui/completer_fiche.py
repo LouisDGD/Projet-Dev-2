@@ -6,8 +6,8 @@ from domaine.fiche import Fiche
 from data.sauvegarde import Sauvegarde
 
 NOM = "Compléter une fiche"
-NOMS_COLONNES = ("id", "heure", "visiteur", "objet", "panne", "diagnostic", "etat", "reparateur")
-TITRES_COLONNES = ("N°", "Heure", "Visiteur", "Objet", "Panne", "Diagnostic", "État", "Réparateur")
+NOMS_COLONNES = ("id", "nom_objet", "visiteur", "categorie", "panne", "diagnostic", "statut", "reparateur")
+TITRES_COLONNES = ("N°", "Nom Objet", "Visiteur", "Catégorie", "Panne", "Diagnostic", "Statut", "Réparateur")
 TEXTE_RESULTAT_VIDE = "Ne rien changer"
 CHOIX_RESULTATS = [TEXTE_RESULTAT_VIDE, *(resultat.value for resultat in Resultat)]
 
@@ -44,7 +44,7 @@ class FormulaireCompleterFiche:
         ttk.Label(cadre_bas, text="Diagnostic :").pack(side="left", padx=5)
         self.__champ_diagnostic = ttk.Entry(cadre_bas, width=30)
         self.__champ_diagnostic.pack(side="left", padx=5)
-        ttk.Label(cadre_bas, text="État / Résultat :").pack(side="left", padx=5)
+        ttk.Label(cadre_bas, text="Résultat :").pack(side="left", padx=5)
         self.__combo_etat = ttk.Combobox(cadre_bas, values=CHOIX_RESULTATS, state="readonly", width=18)
         self.__combo_etat.pack(side="left", padx=14)
         self.__combo_etat.set(TEXTE_RESULTAT_VIDE)
@@ -105,6 +105,6 @@ class FormulaireCompleterFiche:
         fiches = self.__registre.fiches_par_ordre_arrivee()
         for f in fiches:
             if f.etat != Etat.TERMINE:
-                self.__tableau.insert("", "end", str(f.id), values=(f.id, f"{f.date_arrivee:%d/%m/%y à %H:%M}", f.visiteur.identite,
+                self.__tableau.insert("", "end", str(f.id), values=(f.id, f.nom_objet, f.visiteur.identite,
                         f.type_objet.categorie, f.description_panne, f.diagnostic if f.diagnostic else "-", f.etat.value,
                         f.reparateur.identite if f.reparateur else "-"))

@@ -16,7 +16,7 @@ def creer_fiche(visiteur=None, date_arrivee=datetime.datetime(2025, 10, 16, 14, 
     if visiteur is None:
         visiteur = creer_visiteur()
     type_objet = TypeObjet("Grilleur", 1.5)
-    return Fiche(1, visiteur, type_objet, "cassé", None, date_arrivee, reparateur, Etat.EN_ATTENTE, resultat, None)
+    return Fiche(1, "grill", visiteur, type_objet, "cassé", None, date_arrivee, reparateur, Etat.EN_ATTENTE, resultat, None)
 
 
 def creer_fiche_avec_reparateur(resultat, date_arrivee=datetime.datetime(2025, 10, 16, 14, 31)) -> Fiche:
@@ -30,7 +30,7 @@ def creer_registre_de_base() -> tuple[RegistreFiches, Fiche]:
     f3 = creer_fiche(creer_visiteur("Kabasele", "Greg"), datetime.datetime(2024, 6, 1))
     return RegistreFiches([f1, f2, f3]), f1
 
-
+#TODO: GIGI a corriger
 class TestRappelASuivre(unittest.TestCase):
 
     def test_liste_vide(self) -> None:
@@ -61,7 +61,7 @@ class TestRappelASuivre(unittest.TestCase):
         registre = RegistreFiches([f1])
         self.assertEqual(registre.rappel_a_suivre(), [f1])
 
-
+#TODO Gigi a corriger
 class TestTrouverFiche(unittest.TestCase):
 
     def test_file_vide(self) -> None:
@@ -123,9 +123,9 @@ class TestTrouverParId(unittest.TestCase):
         visiteur = creer_visiteur()
         type_objet = TypeObjet("Grilleur", 1.5)
         date = datetime.datetime(2026, 11, 14, 14, 30)
-        f20 = Fiche(20, visiteur, type_objet, "cassé", None, date)
-        f30 = Fiche(30, visiteur, type_objet, "cassé", None, date)
-        f40 = Fiche(40, visiteur, type_objet, "cassé", None, date)
+        f20 = Fiche(20, "Grille-pain", visiteur, type_objet, "cassé", None, date)
+        f30 = Fiche(30, "Grille-pain", visiteur, type_objet, "cassé", None, date)
+        f40 = Fiche(40, "Grille-pain", visiteur, type_objet, "cassé", None, date)
         return RegistreFiches([f20, f30, f40]), f20, f30, f40
 
     def testRegistreVide(self) -> None:
@@ -210,9 +210,9 @@ class TestRetireFileAttente(unittest.TestCase):
         visiteur = creer_visiteur()
         type_objet = TypeObjet("Grilleur", 1.5)
         date = datetime.datetime(2026, 11, 14, 14, 30)
-        f20 = Fiche(20, visiteur, type_objet, "cassé", None, date)
-        f30 = Fiche(30, visiteur, type_objet, "cassé", None, date)
-        f40 = Fiche(40, visiteur, type_objet, "cassé", None, date)
+        f20 = Fiche(20, "Grille-pain", visiteur, type_objet, "cassé", None, date)
+        f30 = Fiche(30, "Grille-pain", visiteur, type_objet, "cassé", None, date)
+        f40 = Fiche(40, "Grille-pain", visiteur, type_objet, "cassé", None, date)
         return RegistreFiches([f20, f30, f40]), f20, f30, f40
 
     def testFicheRetiree(self) -> None:
@@ -233,7 +233,7 @@ class TestRetireFileAttente(unittest.TestCase):
 
     def testFicheAbsente(self) -> None:
         registre, f20, f30, f40 = self.creer_registre()
-        absente = Fiche(99, creer_visiteur(), TypeObjet("Grilleur", 1.5), "cassé")
+        absente = Fiche(99, "Grille-pain", creer_visiteur(), TypeObjet("Grilleur", 1.5), "cassé")
         with self.assertRaises(ValueError):
             registre.retire_file_attente(absente)
         self.assertEqual(registre.fiches_par_ordre_arrivee(), [f20, f30, f40])
@@ -245,6 +245,6 @@ class TestRetireFileAttente(unittest.TestCase):
 
     def testMemeIdAutreObjet(self) -> None:
         registre, f20, _, f40 = self.creer_registre()
-        copie = Fiche(30, creer_visiteur(), TypeObjet("Grilleur", 1.5), "autre panne")
+        copie = Fiche(30, "Grille-pain", creer_visiteur(), TypeObjet("Grilleur", 1.5), "autre panne")
         registre.retire_file_attente(copie)
         self.assertEqual(registre.fiches_par_ordre_arrivee(), [f20, f40])

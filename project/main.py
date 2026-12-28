@@ -30,6 +30,7 @@ def initialister(liste_reparateur: list, liste_visiteur: list, liste_type_objet:
         reparateur = liste_reparateur[i_reparateur] if i_reparateur is not None else None
         liste_fiche.append(Fiche(
             id=id_fiche,
+            nom_objet="nom de l'objet",
             visiteur=liste_visiteur[i_visiteur],
             type_objet=liste_type_objet[i_type],
             description_panne=description,
@@ -90,6 +91,7 @@ def main():
                     case "1": 
                         liste_visiteur = registre.liste_visiteurs()
                         visiteur = tui_simple.choisir_visiteur(liste_visiteur)
+                        nom_objet = tui_simple.demander_nom_objet()
                         if not visiteur:
                             visiteur = Visiteur(id=registre.prochain_id_visiteur(), **tui_simple.demander_infos_creation_visiteur())
                         type_objet = tui_simple.choisir_type_objet(liste_type_objet)
@@ -98,6 +100,7 @@ def main():
                         try:
                             fiche = Fiche(
                                 id=registre.prochain_id_fiche(),
+                                nom_objet=nom_objet,
                                 visiteur=visiteur,
                                 type_objet=type_objet,
                                 description_panne=panne,
@@ -194,7 +197,7 @@ def main():
                         tui_simple.afficher_tableau_listes(trouvees)
         
                     case "6": #Restaurer une sauvegarde
-                        nom = tui_simple.choisir_sauvegarde(demarrage._lister_sauvegardes())
+                        nom = tui_simple.choisir_sauvegarde(demarrage.lister_sauvegardes())
                         if nom is None:
                             continue
                         try:

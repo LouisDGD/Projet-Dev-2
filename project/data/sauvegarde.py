@@ -82,6 +82,7 @@ class Sauvegarde:
     def _fiche_vers_dict(self, fiche: Fiche) -> dict:  # Pour la méthode suivante, aide de la part de claude opus 5.5 en effort moyen. (Auteur : Louis Degand)
         return {
             "id": fiche.id,
+            "nom_objet": fiche.nom_objet,
             "visiteur": self._visiteur_vers_dict(fiche.visiteur),
             "type_objet": self._type_vers_dict(fiche.type_objet),
             "description_panne": fiche.description_panne,
@@ -96,6 +97,7 @@ class Sauvegarde:
 
     def _dict_fiche_vers_fiche(self, valeurs: dict) -> Fiche:
         num = valeurs["id"]
+        nom_objet = valeurs["nom_objet"]
 
         donnees_visiteur = dict(valeurs["visiteur"])
         donnees_visiteur["derniere_visite"] = datetime.fromisoformat(donnees_visiteur["derniere_visite"])
@@ -119,6 +121,7 @@ class Sauvegarde:
         date_arrivee = datetime.fromisoformat(valeurs["date_arrivee"])
 
         return Fiche(num,
+                     nom_objet,
                      visiteur,
                      type_objet,
                      description_panne,
@@ -457,6 +460,7 @@ if __name__ == "__main__":
 
     nouvelle = Fiche(
         max_id + 1,
+        "bouilloire de mémé",
         Visiteur(max_id_visiteur + 1, "Dupont", "Léa", None, None, False),        TypeObjet("bouilloire", 1.0),
         "Ne s'arrête plus",
     )
