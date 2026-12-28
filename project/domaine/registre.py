@@ -177,6 +177,9 @@ class RegistreFiches:
         fiche = Fiche(self.prochain_id_fiche(), nom_objet, visiteur, type_objet, description_panne, marque, datetime.now())
         self.ajout_file_attente(fiche)
         return fiche
+    
+    def creer_reparateur(self, nom: str, prenom: str, specialite: str) -> Reparateur:
+        return Reparateur(nom, prenom, specialite)
 
     @staticmethod
     def suppression_infos_personnelles(fiches: list[Fiche], date: datetime | None = None) -> list[Fiche]:

@@ -1,7 +1,5 @@
 import tkinter as tk
 from tkinter import ttk
-from domaine.visiteur import Visiteur
-from domaine.fiche import Fiche
 from datetime import datetime
 from domaine.type_objet import TypeObjet
 from domaine.registre import RegistreFiches
