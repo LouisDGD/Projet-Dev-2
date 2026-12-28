@@ -197,7 +197,7 @@ def main():
                         tui_simple.afficher_tableau_listes(trouvees)
         
                     case "6": #Restaurer une sauvegarde
-                        nom = tui_simple.choisir_sauvegarde(demarrage._lister_sauvegardes())
+                        nom = tui_simple.choisir_sauvegarde(demarrage.lister_sauvegardes())
                         if nom is None:
                             continue
                         try:
