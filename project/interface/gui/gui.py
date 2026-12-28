@@ -85,7 +85,7 @@ class Application:
         for f in fiches:
             self.tableau.insert("", "end", str(f.id), values=(
                 f.id, f.nom_objet, f"{f.date_arrivee:%d/%m/%y à %H:%M}", f.visiteur.identite,
-                f.type_objet.categorie, f.etat.value, f.reparateur.identite if f.reparateur else "Pas attribué"))
+                f.type_objet.categorie, f.resultat.value if f.resultat == Resultat.A_SUIVRE else f.etat.value, f.reparateur.identite if f.reparateur else "Pas attribué"))
         chiffres = self.registre.indicateurs_session(datetime.now().date())
         self.indicateurs.config(text=f"Session du jour : {chiffres['arrives']} objet(s) arrivé(s), {chiffres['repares']} réparé(s), {chiffres['non_reparables']} reparti(s) sans solution")
         

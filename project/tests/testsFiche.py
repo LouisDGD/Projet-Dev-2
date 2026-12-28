@@ -5,7 +5,7 @@ from domaine.visiteur import Visiteur
 from domaine.type_objet import TypeObjet
 from domaine.reparateur import Reparateur
 from domaine.enums import Enum, Etat
-
+#TODO : Gigi a corriger
 class TestModifierDiagnostic(unittest.TestCase):
 
     def creer_fiche(self, diagnostique=None) -> Fiche:

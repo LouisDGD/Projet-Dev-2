@@ -173,12 +173,13 @@ class Fiche:
             raise TypeError("Pas le type Reparateur")
         if not reparateur.nom.strip():
             raise ValueError("Le nom du réparateur est obligatoire.")
-        if self.__etat != Etat.EN_ATTENTE:
+        if self.__etat != Etat.EN_ATTENTE and self.__resultat != Resultat.A_SUIVRE:
             if self.__reparateur is not None:
                 raise ValueError(f"Objet déjà pris en charge par {self.__reparateur.nom}.")
             raise ValueError("Cet objet n'est plus en attente.")
         self.__reparateur = reparateur
         self.__etat = Etat.EN_COURS
+        self.__resultat = None
 
 if __name__ == "__main__":
     test = Fiche(1, "machine à faire des cookies", Visiteur(1, "Jean", "Dean", "", "", False), TypeObjet("cookie maker", 4.3),

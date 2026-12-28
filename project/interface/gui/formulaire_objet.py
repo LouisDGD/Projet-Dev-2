@@ -3,6 +3,7 @@ from tkinter import ttk
 from datetime import datetime
 from domaine.type_objet import TypeObjet
 from domaine.registre import RegistreFiches
+from domaine.fiche import Fiche
 
 
 class FormulaireObjet():
