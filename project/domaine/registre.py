@@ -170,6 +170,14 @@ class RegistreFiches:
                     indicateurs["non_reparables"] += 1
         return indicateurs
 
+    def creer_visiteur(self, nom_visiteur: str, prenom_visiteur: str, num_tel: str | None = None, email: str | None = None, accord: bool = False) -> Visiteur:
+        return Visiteur(self.prochain_id_visiteur(), nom_visiteur, prenom_visiteur, num_tel, email, accord, datetime.now())
+
+    def creer_fiche(self, nom_objet: str, visiteur: Visiteur, type_objet: TypeObjet, description_panne: str, marque: str | None = None) -> Fiche:
+        fiche = Fiche(self.prochain_id_fiche(), nom_objet, visiteur, type_objet, description_panne, marque, datetime.now())
+        self.ajout_file_attente(fiche)
+        return fiche
+
     @staticmethod
     def suppression_infos_personnelles(fiches: list[Fiche], date: datetime | None = None) -> list[Fiche]:
         """Efface les coordonnées des visiteurs dont la dernière visite date d'un an ou plus (RGPD).
