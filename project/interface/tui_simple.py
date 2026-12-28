@@ -288,15 +288,6 @@ def choisir_type_objet(types_objet: list[TypeObjet]) -> TypeObjet:
             return type_choisi
         print("Ce type n'existe pas. Veuillez réessayer.\n")
 
-def demander_nom_objet() -> str:
-    while True:
-        nom_objet = demander_texte("Quel est le nom de l'objet ?")
-        reponse = input(f"Vous avez écrit :\n {nom_objet}\n Entrez [Y] si vous êtes d'accord avec votre entrée.\n Entrez [N] si vous voulez recommencer\n >> ")
-        if reponse.strip().lower() == "n":
-            continue
-        print("Le nom de l'objet a été ajouté.\n")
-        return nom_objet
-
 def demander_panne() -> str:
     """Demande la description de la panne, puis une confirmation.
     Redemande tant que le bénévole n'a pas validé sa description.
