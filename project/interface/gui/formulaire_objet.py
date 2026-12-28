@@ -1,7 +1,5 @@
 import tkinter as tk
 from tkinter import ttk
-from domaine.visiteur import Visiteur
-from domaine.fiche import Fiche
 from datetime import datetime
 from domaine.type_objet import TypeObjet
 from domaine.registre import RegistreFiches
@@ -103,22 +101,20 @@ class FormulaireObjet():
                 if type_disponible.categorie == categorie_choisie:
                     type_objet = type_disponible
                     break
-
             if type_objet is None:
                 self.__erreur.config(text="Choisissez un type d'objet.")
                 return
             if self.__combo_visiteur.current() == 0:
-                visiteur = Visiteur(self.__registre.prochain_id_visiteur(), self.__nom.get(), self.__prenom.get(), self.__tel.get(), self.__email.get(), self.__est_accord.get(), datetime.now())
+                visiteur = self.__registre.creer_visiteur(self.__nom.get(), self.__prenom.get(), self.__tel.get(), self.__email.get(), self.__est_accord.get())
             else:
                 visiteur = self.__visiteurs[self.__combo_visiteur.current() - 1]
-            fiche = Fiche(self.__registre.prochain_id_fiche(),self.__nom_objet.get(), visiteur, type_objet, self.__panne.get(), self.__marque.get() if self.__marque.get() else None, datetime.now())
+            fiche = self.__registre.creer_fiche(self.__nom_objet.get(), visiteur, type_objet, self.__panne.get(), self.__marque.get() if self.__marque.get() else None)
         except (ValueError, TypeError) as e:
             self.__erreur.config(text=str(e))
             return
         self.__fiche = fiche
-        self.__registre.ajout_file_attente(fiche)
         self.__form.destroy()
-            
+
     def creer_liste(self, libelle: str, valeurs: list[str]) -> ttk.Combobox:
         ttk.Label(self.__zone_form, text=libelle).pack(anchor="w", padx=self.__padx)
         liste = ttk.Combobox(self.__zone_form, width=35, state="readonly", values=valeurs)

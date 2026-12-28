@@ -1,7 +1,6 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
 from domaine.registre import RegistreFiches
-from domaine.reparateur import Reparateur
 from data.sauvegarde import Sauvegarde
 
 class FormulairePriseEnCharge:
@@ -11,7 +10,7 @@ class FormulairePriseEnCharge:
             return
         self.__fiche = registre.trouver_par_id(int(selection[0]))
         self.__sauvegarde = sauvegarde
-
+        self.__registre = registre
         self.__fenetre = tk.Toplevel(parent)
         self.__fenetre.title("Prise en charge")
         self.__champs: list[ttk.Entry] = []
@@ -29,7 +28,7 @@ class FormulairePriseEnCharge:
     def __valider(self) -> None:
         infos = [c.get() for c in self.__champs]
         try:
-            self.__fiche.prendre_en_charge(Reparateur(*infos))
+            self.__fiche.prendre_en_charge(self.__registre.creer_reparateur(*infos))
         except Exception as erreur:
             messagebox.showerror("Prise en charge", str(erreur), parent=self.__fenetre)
             return
