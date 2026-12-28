@@ -1,6 +1,7 @@
 [
   {
     "id": 1,
+    "nom_objet": "Grille-pain Philips",
     "visiteur": {
       "id": 1,
       "nom_visiteur": "Dubois",
@@ -21,6 +22,7 @@
   },
   {
     "id": 2,
+    "nom_objet": "Lampe de chevet",
     "visiteur": {
       "id": 2,
       "nom_visiteur": "Martin",
@@ -41,6 +43,7 @@
   },
   {
     "id": 3,
+    "nom_objet": "Aspirateur Dyson",
     "visiteur": {
       "id": 3,
       "nom_visiteur": "Janssens",
@@ -61,6 +64,7 @@
   },
   {
     "id": 4,
+    "nom_objet": "Vélo de ville",
     "visiteur": {
       "id": 4,
       "nom_visiteur": "Peeters",
@@ -81,6 +85,7 @@
   },
   {
     "id": 5,
+    "nom_objet": "Radio Grundig",
     "visiteur": {
       "id": 5,
       "nom_visiteur": "Leclercq",
@@ -101,6 +106,7 @@
   },
   {
     "id": 6,
+    "nom_objet": "Bouilloire électrique",
     "visiteur": {
       "id": 6,
       "nom_visiteur": "Dupont",
@@ -121,6 +127,7 @@
   },
   {
     "id": 7,
+    "nom_objet": "Jean Levi's",
     "visiteur": {
       "id": 7,
       "nom_visiteur": "Maes",
@@ -141,6 +148,7 @@
   },
   {
     "id": 8,
+    "nom_objet": "Ordinateur portable Lenovo",
     "visiteur": {
       "id": 8,
       "nom_visiteur": "Simon",
@@ -161,6 +169,7 @@
   },
   {
     "id": 9,
+    "nom_objet": "Chaise en bois",
     "visiteur": {
       "id": 9,
       "nom_visiteur": "Claes",
@@ -181,6 +190,7 @@
   },
   {
     "id": 10,
+    "nom_objet": "Sèche-cheveux Babyliss",
     "visiteur": {
       "id": 3,
       "nom_visiteur": "Janssens",
