@@ -78,6 +78,7 @@ def main():
             while True:
 
                 entree = tui_simple.choisir_fonctionnalites()
+                tui_simple.afficher_titre_menu(entree)
 
                 #menu principal des fonctionnalités
                 match entree:

@@ -9,6 +9,17 @@ from datetime import datetime
 
 FORMAT_HORODATAGE = "%d/%m/%Y %H:%M:%S"
 LONGUEUR_FENETRE = 90
+TITRES_MENUS = {
+    "1": "ENREGISTRER UN OBJET",
+    "2": "PRENDRE EN CHARGE",
+    "3": "COMPLÉTER UNE FICHE",
+    "4": "FICHES DE CETTE SESSION",
+    "5": "RECHERCHER LA FICHE D'UN VISITEUR",
+    "6": "RESTAURER UNE SAUVEGARDE",
+    "7": "GÉRER LES VISITEURS",
+    "8": "INDICATEURS DE LA SESSION",
+    "9": "HISTORIQUE DES FICHES",
+}
 
 def demander_texte(message_input: str) -> str:
     """Valide si l'input n'est pas vide ou composé uniquement d'espace. Affiche 'Choix Invalide : votre choix est vide ou composé uniquement d'espaces.'
@@ -163,7 +174,7 @@ def get_infos_reparateur(reparateur: Reparateur) -> str:
 
 def choisir_fonctionnalites() -> str:
     CHOIX_AUTORISES = ("0", "1", "2", "3", "4", "5", "6", "7", "8", "9")
-    print("\nVoici la liste des fonctionnalités qui sont disponibles")
+    afficher_titre("MENU PRINCIPAL")
     while True:
         print("\n  1) Enregistrer un objet\n  2) Prendre en charge\n  3) Compléter une fiche\n  4) Afficher les fiches de cette session\n  5) Rechercher la fiche d'un visiteur\n  6) Restaurer une sauvegarde\n  7) Gérer les visiteurs\n  8) Afficher les indicateurs de la session\n  9) Afficher l'historique des fiches\n  0) Quitter\n")
         choix = demander_texte("Veuillez entrer le chiffre de la fonctionnalité.\n  Exemple : Si vous voulez compléter une fiche, entrez uniquement 3\n").strip()
@@ -399,6 +410,16 @@ def afficher_visiteur_modifie(visiteur: Visiteur) -> None:
 
 def afficher_separateur() -> None:
     print("=" * LONGUEUR_FENETRE)
+
+def afficher_titre(titre: str) -> None:
+    print()
+    afficher_separateur()
+    print(titre.center(LONGUEUR_FENETRE))
+    afficher_separateur()
+
+def afficher_titre_menu(choix: str) -> None:
+    if choix in TITRES_MENUS:
+        afficher_titre(TITRES_MENUS[choix])
 
 
 
