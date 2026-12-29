@@ -111,17 +111,17 @@ class Fiche:
     def modifier_diagnostic(self, diagnostic: str) -> None:
         """Modifie l'attribut diagnostic de la fiche
         PRE : aucune.
-        POST : la fiche contient un diagnostic qui est un str de taille variable.
+        POST : Le diagnostic est nettoyé avec strip(). La fiche contient le diagnostic passé en paramètre qui est un str non vide.
         Les autres attributs sont inchangés.
         Ne renvoie rien.
         Exceptions :
              ValueError si le diagnostic est vide ou composé uniquement d'espaces
              ValueError si la fiche n'a pas de réparateur assigné
              TypeError si le diagnostic n'est pas un str
-        Dans ces cas, diagnostic n'est pas changé
+        Dans ces cas, diagnostic n'est pas changé et les autres attributs ne sont pas modifiés.
         """
         if not self.reparateur:
-                raise ValueError("Aucun réparateur assigné à cette fiche")
+            raise ValueError("Aucun réparateur assigné à cette fiche")
         if not isinstance(diagnostic, str):
             raise TypeError("Veuillez entrer du texte.")
         diagnostic = diagnostic.strip()

@@ -46,7 +46,7 @@ class RechercherFiche:
 
         trouvees = self.__registre.trouver_fiches(nom, prenom)
         if self.__a_suivre.get():
-            trouvees = RegistreFiches(trouvees).rappel_a_suivre()
+            trouvees = RegistreFiches(trouvees).fiches_a_suivre()
 
         self.__tableau.delete(*self.__tableau.get_children())
         for f in trouvees:

@@ -103,7 +103,7 @@ class RegistreFiches:
     def fiches_a_suivre(self) -> list[Fiche]:
         """Renvoie la liste des fiches qui ont le résultat Resultat.A_SUIVRE
         PRE : aucune.
-        POST : renvoie une liste de fiches trié par ordre chronologique qui ont l'attribut résultat Resultat.A_SUIVRE
+        POST : renvoie une liste de fiches triée par ordre chronologique qui ont l'attribut résultat Resultat.A_SUIVRE
         Renvoie une liste vide si aucune fiche ne correspond.
         Ne modifie rien.
         """
@@ -126,13 +126,13 @@ class RegistreFiches:
         return None
 
     def trouver_fiches(self, nom_visiteur: str, prenom_visiteur: str) -> list[Fiche]:
-        """Renvoie toutes les fiches du visiteur dont le nom et le prénom sont donnés
+        """Renvoie toutes les fiches du visiteur trouvé dans l'historique du registre dont le nom et le prénom sont donnés
         PRE : aucune.
         POST : renvoie une liste de fiches triée par ordre chronologique, dont le visiteur
-        a le nom et le prénom donnés, sans tenir compte des majuscules ni des espaces autour.
+        a le nom et le prénom donnés, sans tenir compte des majuscules ni des espaces autour. Cette recherche se fait dans l'historique du registre
         Renvoie une liste vide si aucune fiche ne correspond.
-        Ne modifie rien
-        Exceptions : TypeError si nom_visiteur ou prenom_visiteur n'est pas un str.
+        Ne modifie rien.
+            Exceptions : TypeError si nom_visiteur ou prenom_visiteur n'est pas un str.
         """
         if not isinstance(nom_visiteur, str) or not isinstance(prenom_visiteur, str):
             raise TypeError("Le nom et le prénom doivent être du texte.")

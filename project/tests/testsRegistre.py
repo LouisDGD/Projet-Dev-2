@@ -6,7 +6,6 @@ from domaine.type_objet import TypeObjet
 from domaine.enums import Etat, Resultat
 from domaine.reparateur import Reparateur
 from domaine.fiche import Fiche
-#TODO TROUVER FICHE AU LIEU DE TROUVER VISITEUR
 
 def creer_visiteur(nom="Derick", prenom="Maxime") -> Visiteur:
     return Visiteur(1, nom, prenom, None, None, False, datetime.datetime(2025, 10, 16, 14, 30))
@@ -30,39 +29,47 @@ def creer_registre_de_base() -> tuple[RegistreFiches, Fiche]:
     f3 = creer_fiche(creer_visiteur("Kabasele", "Greg"), datetime.datetime(2024, 6, 1))
     return RegistreFiches([f1, f2, f3]), f1
 
-#TODO: GIGI a corriger
-class TestRappelASuivre(unittest.TestCase):
+class TestFichesASuivre(unittest.TestCase):
 
     def test_liste_vide(self) -> None:
-        self.assertEqual(RegistreFiches().rappel_a_suivre(), [])
+        self.assertEqual(RegistreFiches().fiches_a_suivre(), [])
 
     def test_liste_sans_a_suivre(self) -> None:
         f1 = creer_fiche_avec_reparateur(Resultat.REPARE)
         f2 = creer_fiche_avec_reparateur(Resultat.NON_REPARABLE)
         registre = RegistreFiches([f1, f2])
-        self.assertEqual(registre.rappel_a_suivre(), [])
+        self.assertEqual(registre.fiches_a_suivre(), [])
 
     def test_une_fiche_a_suivre(self) -> None:
         f1 = creer_fiche_avec_reparateur(Resultat.REPARE)
         f2 = creer_fiche_avec_reparateur(Resultat.NON_REPARABLE)
         f3 = creer_fiche_avec_reparateur(Resultat.A_SUIVRE)
         registre = RegistreFiches([f1, f2, f3])
-        self.assertEqual(registre.rappel_a_suivre(), [f3])
+        self.assertEqual(registre.fiches_a_suivre(), [f3])
 
     def test_fiche_a_suivre_plusieurs(self) -> None:
         f1 = creer_fiche_avec_reparateur(Resultat.A_SUIVRE, datetime.datetime(2026, 11, 14, 14, 30))
         f2 = creer_fiche_avec_reparateur(Resultat.A_SUIVRE, datetime.datetime(2026, 11, 14, 14, 35))
-        f3 = creer_fiche_avec_reparateur(Resultat.A_SUIVRE, datetime.datetime(2026, 11, 14, 14, 25))
+        f3 = creer_fiche_avec_reparateur(Resultat.A_SUIVRE, datetime.datetime(2022, 11, 14, 14, 25))
         registre = RegistreFiches([f1, f2, f3])
-        self.assertEqual(registre.rappel_a_suivre(), [f3, f1, f2])
+        self.assertEqual(registre.fiches_a_suivre(), [f3, f1, f2])
 
     def test_fiche_a_suivre_unique(self) -> None:
         f1 = creer_fiche_avec_reparateur(Resultat.A_SUIVRE)
         registre = RegistreFiches([f1])
-        self.assertEqual(registre.rappel_a_suivre(), [f1])
+        self.assertEqual(registre.fiches_a_suivre(), [f1])
 
-#TODO Gigi a corriger
-class TestTrouverFiche(unittest.TestCase):
+    def test_file_attente_inchangee(self) -> None:
+        f1 = creer_fiche_avec_reparateur(Resultat.A_SUIVRE)
+        f2 = creer_fiche_avec_reparateur(Resultat.A_SUIVRE)
+        registre = RegistreFiches([f1, f2])
+        avant = registre.fiches_par_ordre_arrivee()
+        fiches = registre.fiches_a_suivre()
+        apres = registre.fiches_par_ordre_arrivee()
+        self.assertEqual(avant, apres)
+        self.assertEqual(fiches, [f1, f2])
+
+class TestTrouverFiches(unittest.TestCase):
 
     def test_file_vide(self) -> None:
         self.assertEqual(RegistreFiches().trouver_fiches("Derick", "Maxime"), [])
@@ -73,11 +80,11 @@ class TestTrouverFiche(unittest.TestCase):
 
     def test_insensible_casse(self) -> None:
         registre, f1 = creer_registre_de_base()
-        self.assertEqual(registre.trouver_fiches("Derick", "MAXIME"), [f1])
+        self.assertEqual(registre.trouver_fiches("derick", "MAXIME"), [f1])
 
     def test_insensible_espace(self) -> None:
         registre, f1 = creer_registre_de_base()
-        self.assertEqual(registre.trouver_fiches(" Derick", "Maxime"), [f1])
+        self.assertEqual(registre.trouver_fiches("   Derick", "Maxime   "), [f1])
 
     def test_meme_nom_prenom_different(self) -> None:
         registre, _ = creer_registre_de_base()
@@ -116,6 +123,12 @@ class TestTrouverFiche(unittest.TestCase):
         registre = RegistreFiches([f1, f2, f3])
         self.assertEqual(registre.trouver_fiches("Derick", "Maxime"), [f2, f3, f1])
 
+    def test_type_invalide(self) -> None:
+        registre, f1 = creer_registre_de_base()
+        avant = registre.historique
+        with self.assertRaises(TypeError):
+            registre.trouver_fiches(123, "Maxime")
+        self.assertEqual(registre.historique, avant)
 
 class TestTrouverParId(unittest.TestCase):
 
