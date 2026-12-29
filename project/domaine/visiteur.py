@@ -17,6 +17,7 @@ class Visiteur:
           raise ValueError("Le prénom est vide ou n'est composé que d'espaces")
         if not isinstance(accord, bool):
             raise TypeError("L'accord doit être un booléen")
+        
         if accord:
             if email is not None:
                 if not isinstance(email, str):
@@ -24,12 +25,16 @@ class Visiteur:
                 email = email.strip()
                 if not email:
                     raise ValueError("l'email est vide ou n'est composé que d'espaces")
+                if "@" not in email or "." not in email:
+                    raise ValueError("L'email n'est pas valide")
             if num_tel is not None:
                 if not isinstance(num_tel, str):
                     raise TypeError("Le numéro de téléphone doit être un str")
                 num_tel = num_tel.strip()
                 if not num_tel:
                     raise ValueError("Le numéro est vide ou n'est composé que d'espaces")
+                if not num_tel.replace(" ", "").removeprefix("+").isdigit():
+                    raise ValueError("Le numéro de téléphone n'est pas valide")
         if derniere_visite is not None and not isinstance(derniere_visite, datetime):
             raise TypeError("Derniere_visite doit être un datetime")
         
