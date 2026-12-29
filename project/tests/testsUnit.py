@@ -13,7 +13,7 @@ AUJOURDHUI = datetime(2026, 12, 3, 12, 0)
 
 def nouvelleFiche(resultat: Resultat | None = None) -> Fiche:
     return Fiche(1, "objet", Visiteur(1, "Derick", "Maxime"), TypeObjet("Grille-pain", 1.5),
-                 "Ne chauffe plus", resultat=resultat)
+                 "Ne chauffe plus", resultat=resultat, reparateur=Reparateur("Degand", "Louis", "Expert en rien"), diagnostic="Texte de diagnostic sans interet")
 
 def ficheVenueIlYa(jours: int, idVisiteur: int = 1, accord: bool = True) -> Fiche:
     visiteur = Visiteur(idVisiteur, "Derick", "Maxime", "0470000000", "m@d.be", accord)
