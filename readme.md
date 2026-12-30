@@ -104,10 +104,10 @@ Exemple de fiche :
 | F-03 | Compléter une fiche (diagnostic et résultat) | Indispensable | Fait |
 | F-04 | Rechercher une fiche | Souhaitable | Fait |
 | F-05 | Indicateurs de la session | Souhaitable | Fait |
-| F-06 | Rapport imprimable pour la commune | Souhaitable | À faire |
-| F-07 | Gérer les coordonnées des visiteurs | Souhaitable | En cours : vérifier le format lors d'une correction |
-| F-08 | Sauvegarde automatique | Souhaitable | En cours : activer la suppression des anciennes sauvegardes |
-| F-09 | Rappel pour les objets « à suivre » | Optionnelle | À faire |
+| F-06 | Rapport imprimable pour la commune | Souhaitable | Non Fait |
+| F-07 | Gérer les coordonnées des visiteurs | Souhaitable | Fait |
+| F-08 | Sauvegarde automatique | Souhaitable | Fait |
+| F-09 | Rappel pour les objets « à suivre » | Optionnelle | Non Fait |
  
 ## Utilisation de l'IA
  
