@@ -101,6 +101,20 @@ class TestModifierResultat(unittest.TestCase):
         fiche = self.nouvelleFiche()
         with self.assertRaises(TypeError):
             fiche.modifier_resultat(None)
+    
+    def testSansReparateurRefuse(self):
+        fiche = Fiche(1, "objet", Visiteur(1, "Derick", "Maxime"), TypeObjet("Grille-pain", 1.5), "Ne chauffe plus", diagnostic="Texte de diagnostic sans interet")
+        with self.assertRaises(ValueError):
+            fiche.modifier_resultat(Resultat.REPARE)
+        self.assertIsNone(fiche.resultat)
+        self.assertEqual(fiche.etat, Etat.EN_ATTENTE)
+
+    def testSansDiagnosticRefuse(self):
+        fiche = Fiche(1, "objet", Visiteur(1, "Derick", "Maxime"), TypeObjet("Grille-pain", 1.5), "Ne chauffe plus", reparateur=Reparateur("Degand", "Louis", "Expert en rien"))
+        with self.assertRaises(ValueError):
+            fiche.modifier_resultat(Resultat.REPARE)
+        self.assertIsNone(fiche.resultat)
+        self.assertEqual(fiche.etat, Etat.EN_ATTENTE)
 
 class TestPrendreEnCharge(unittest.TestCase):
 
@@ -127,3 +141,16 @@ class TestPrendreEnCharge(unittest.TestCase):
         fiche.prendre_en_charge(premier)
         with self.assertRaises(ValueError):
             fiche.prendre_en_charge(deuxieme)
+
+    def testMauvaisTypeRefuse(self):
+        fiche = self.nouvelleFiche()
+        with self.assertRaises(TypeError):
+            fiche.prendre_en_charge("Thiel")
+        self.assertEqual(fiche.etat, Etat.EN_ATTENTE)
+
+    def testFicheTermineeSansReparateurRefuse(self):
+        fiche = Fiche(1, "objet", Visiteur(1, "Derick", "Maxime"), TypeObjet("Grille-pain", 1.5), "Ne chauffe plus", etat=Etat.TERMINE, resultat=Resultat.NON_REPARABLE)
+        with self.assertRaises(ValueError):
+            fiche.prendre_en_charge(Reparateur("Thiel", "Valentin", "Grille-pain"))
+        self.assertIsNone(fiche.reparateur)
+        self.assertEqual(fiche.etat, Etat.TERMINE)
