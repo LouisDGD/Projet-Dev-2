@@ -8,3 +8,5 @@ history.json
 /project/build
 project/main.spec
 project/data/sauvegardes
+project/.coverage
+project/htmlcov/

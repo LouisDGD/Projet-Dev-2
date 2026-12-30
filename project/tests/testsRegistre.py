@@ -261,3 +261,50 @@ class TestRetireFileAttente(unittest.TestCase):
         copie = Fiche(30, "Grille-pain", creer_visiteur(), TypeObjet("Grilleur", 1.5), "autre panne")
         registre.retire_file_attente(copie)
         self.assertEqual(registre.fiches_par_ordre_arrivee(), [f20, f40])
+
+class TestSuppressionInfosPersonnelles(unittest.TestCase):
+
+    AUJOURDHUI = datetime.datetime(2026, 12, 3, 12, 0)
+
+    def ficheVenueIlYa(self, jours: int, idVisiteur: int = 1, accord: bool = True) -> Fiche:
+        visiteur = Visiteur(idVisiteur, "Derick", "Maxime", "0470000000", "m@d.be", accord)
+        return Fiche(idVisiteur, "objet", visiteur, TypeObjet("Lampe", 0.8), "Ne s'allume plus", date_arrivee=self.AUJOURDHUI - datetime.timedelta(days=jours))
+
+    def testListeVide(self):
+        self.assertEqual(RegistreFiches.suppression_infos_personnelles([], self.AUJOURDHUI), [])
+
+    def testVisiteRecenteGardee(self):
+        fiche = self.ficheVenueIlYa(30)
+        self.assertEqual(RegistreFiches.suppression_infos_personnelles([fiche], self.AUJOURDHUI), [])
+
+    def testVisiteAncienneEffacee(self):
+        fiche = self.ficheVenueIlYa(400)
+        self.assertEqual(RegistreFiches.suppression_infos_personnelles([fiche], self.AUJOURDHUI), [fiche])
+
+    def testEmailEfface(self):
+        fiche = self.ficheVenueIlYa(400)
+        RegistreFiches.suppression_infos_personnelles([fiche], self.AUJOURDHUI)
+        self.assertIsNone(fiche.visiteur.email)
+
+    def testJusteSousUnAn(self):
+        fiche = self.ficheVenueIlYa(364)
+        self.assertEqual(RegistreFiches.suppression_infos_personnelles([fiche], self.AUJOURDHUI), [])
+
+    def testPileUnAn(self):
+        fiche = self.ficheVenueIlYa(365)
+        self.assertEqual(RegistreFiches.suppression_infos_personnelles([fiche], self.AUJOURDHUI), [fiche])
+
+    def testSansAccordIgnore(self):
+        fiche = self.ficheVenueIlYa(400, accord=False)
+        self.assertEqual(RegistreFiches.suppression_infos_personnelles([fiche], self.AUJOURDHUI), [])
+
+    def testVisiteRecenteProtegeAncienne(self):
+        #meme visiteur : sa derniere visite compte, pas la plus vieille
+        ancienne = self.ficheVenueIlYa(500)
+        recente = self.ficheVenueIlYa(10)
+        self.assertEqual(RegistreFiches.suppression_infos_personnelles([ancienne, recente], self.AUJOURDHUI), [])
+
+    def testDeuxVisiteursSepares(self):
+        aEffacer = self.ficheVenueIlYa(400, idVisiteur=1)
+        aGarder = self.ficheVenueIlYa(10, idVisiteur=2)
+        self.assertEqual(RegistreFiches.suppression_infos_personnelles([aEffacer, aGarder], self.AUJOURDHUI), [aEffacer])

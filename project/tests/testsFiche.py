@@ -4,7 +4,7 @@ from domaine.fiche import Fiche
 from domaine.visiteur import Visiteur
 from domaine.type_objet import TypeObjet
 from domaine.reparateur import Reparateur
-from domaine.enums import Etat
+from domaine.enums import Etat, Resultat
 
 class TestModifierDiagnostic(unittest.TestCase):
 
@@ -60,3 +60,70 @@ class TestModifierDiagnostic(unittest.TestCase):
         with self.assertRaises(ValueError):
             f_test.modifier_diagnostic("nouveau diag")
         self.assertIsNone(f_test.diagnostic)
+
+class TestModifierResultat(unittest.TestCase):
+
+    def nouvelleFiche(self, resultat: Resultat | None = None) -> Fiche:
+        return Fiche(1, "objet", Visiteur(1, "Derick", "Maxime"), TypeObjet("Grille-pain", 1.5),
+                 "Ne chauffe plus", resultat=resultat, reparateur=Reparateur("Degand", "Louis", "Expert en rien"), diagnostic="Texte de diagnostic sans interet")
+
+    def testPremierResultat(self):
+        fiche = self.nouvelleFiche()
+        fiche.modifier_resultat(Resultat.REPARE)
+        self.assertEqual(fiche.resultat, Resultat.REPARE)
+
+    def testEtatPasseATermine(self):
+        fiche = self.nouvelleFiche()
+        fiche.modifier_resultat(Resultat.NON_REPARABLE)
+        self.assertEqual(fiche.etat, Etat.TERMINE)
+
+    def testASuivreVersRepare(self):
+        fiche = self.nouvelleFiche(Resultat.A_SUIVRE)
+        fiche.modifier_resultat(Resultat.REPARE)
+        self.assertEqual(fiche.resultat, Resultat.REPARE)
+
+    def testDejaRepareRefuse(self):
+        fiche = self.nouvelleFiche(Resultat.REPARE)
+        with self.assertRaises(ValueError):
+            fiche.modifier_resultat(Resultat.NON_REPARABLE)
+
+    def testMemeResultatRefuse(self):
+        fiche = self.nouvelleFiche(Resultat.A_SUIVRE)
+        with self.assertRaises(ValueError):
+            fiche.modifier_resultat(Resultat.A_SUIVRE)
+
+    def testTexteRefuse(self):
+        fiche = self.nouvelleFiche()
+        with self.assertRaises(TypeError):
+            fiche.modifier_resultat("réparé")
+
+    def testNoneRefuse(self):
+        fiche = self.nouvelleFiche()
+        with self.assertRaises(TypeError):
+            fiche.modifier_resultat(None)
+
+class TestPrendreEnCharge(unittest.TestCase):
+
+    def nouvelleFiche(self, resultat: Resultat | None = None) -> Fiche:
+        return Fiche(1, "objet", Visiteur(1, "Derick", "Maxime"), TypeObjet("Grille-pain", 1.5),
+                 "Ne chauffe plus", resultat=resultat, reparateur=Reparateur("Degand", "Louis", "Expert en rien"), diagnostic="Texte de diagnostic sans interet")
+
+    def testReparateurEnregistre(self):
+        reparateur = Reparateur("degand", "Louis", "IA")
+        fiche = self.nouvelleFiche()
+        fiche.prendre_en_charge(reparateur)
+        self.assertEqual(fiche.reparateur, reparateur)
+
+    def testEtatEnCours(self):
+        reparateur = Reparateur("degand", "Louis", "IA")
+        fiche = self.nouvelleFiche()
+        fiche.prendre_en_charge(reparateur)
+        self.assertEqual(fiche.etat, Etat.EN_COURS)
+    
+    def testDejaPrisEnChargeRefuse(self):
+        premier = Reparateur("degand", "Louis", "IA")
+        deuxieme = Reparateur("martin", "Loic", "velo")
+        fiche = self.nouvelleFiche()
+        fiche.prendre_en_charge(premier)
+        with self.assertRaises(ValueError):
+            fiche.prendre_en_charge(deuxieme)
