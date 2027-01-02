@@ -33,7 +33,7 @@ Pour créer un `.exe` et l'installer sur l'ordinateur de l'accueil, suivez le gu
 Depuis le dossier `project` :
  
 ```bash
-python -m unittest tests.testsFiche tests.testsRegistre tests.testsUnit
+python -m unittest tests.testsFiche tests.testsRegistre
 ```
  
 ## Structure du code
